@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>کتاب کار علمی تنبیه — نسخه دوم</title>
+
+  <!-- فونت فارسی وزیرمتن با وزن‌های ۳۰۰ تا ۸۰۰ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-paper: #F6F5F0;
+      --ink-primary: #132030;
+      --ink-secondary: #475569;
+      --accent-petrol: #0F5E63;
+      --accent-bronze: #B08943;
+      --accent-crimson: #8E2A36;
+      --card-bg: #FFFFFF;
+      --card-border: #E2E0D8;
+    }
+
+    *, *::before, *::after, body, button, input, textarea, select, svg, text {
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      min-height: 100vh;
+    }
+
+    /* بافت شبکه‌بندی مهندسی و پژوهشی بسیار ظریف */
+    .architectural-grid {
+      background-color: #F6F5F0;
+      background-image:
+        radial-gradient(rgba(19, 32, 48, 0.085) 1px, transparent 1px),
+        linear-gradient(to right, rgba(19, 32, 48, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(19, 32, 48, 0.025) 1px, transparent 1px);
+      background-size: 28px 28px, 112px 112px, 112px 112px;
+    }
+
+    /* کارت‌های علمی-معماری */
+    .academic-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E0D8;
+      box-shadow: 0 4px 20px rgba(19, 32, 48, 0.035);
+    }
+
+    /* اسکرول‌بار مینیمال */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #ECEAE2; }
+    ::-webkit-scrollbar-thumb { background: #B08943; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #0F5E63; }
+
+    /* انیمیشن زوم دقیقاً 1000ms */
+    #monolith-stage {
+      transition: transform 1000ms cubic-bezier(0.22, 1, 0.36, 1), opacity 850ms ease;
+      will-change: transform, opacity;
+    }
+    #monolith-stage.zooming-in {
+      transform: scale(3.2);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #chapter-view {
+      transition: opacity 600ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #chapter-view.entering {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    #chapter-view.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* تعامل بخش‌های منشور معماری-شناختی */
+    .prism-part {
+      cursor: pointer;
+      transition: filter 0.3s ease, opacity 0.3s ease;
+    }
+    .prism-part:hover .part-surface {
+      filter: brightness(1.06);
+      stroke: #B08943;
+      stroke-width: 2.2;
+    }
+    .prism-part.completed .part-accent {
+      fill: #0F5E63;
+      opacity: 0.95;
+    }
+
+    @keyframes scientificPulse {
+      0%, 100% { filter: drop-shadow(0 0 4px rgba(176, 137, 67, 0.45)); }
+      50% { filter: drop-shadow(0 0 14px rgba(15, 94, 99, 0.72)); }
+    }
+    .prism-part.next-target {
+      animation: scientificPulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes nodeRipple {
+      0% { transform: scale(1); opacity: 0.85; }
+      75% { transform: scale(1.75); opacity: 0; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+    .node-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: nodeRipple 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    /* دکمه بازگشت صرفاً آیکونی در پایان هر فصل */
+    .icon-return-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+    .icon-return-btn:hover {
+      transform: translateY(-2px) scale(1.06);
+    }
+    .icon-return-btn:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body class="architectural-grid antialiased selection:bg-[#0F5E63]/15 selection:text-[#132030]">
+
+  <!-- ==================== صفحه اصلی: منشور یکپارچه معماری-شناختی ==================== -->
+  <div id="home-view" class="min-h-screen w-full flex flex-col">
+
+    <!-- نوار بالای صفحه (مینیمال و دانشگاهی) -->
+    <header class="w-full border-b border-[#E2E0D8] bg-[#FFFFFF]/85 backdrop-blur-md sticky top-0 z-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#132030] text-[#F6F5F0] flex items-center justify-center border border-[#B08943]/40 shadow-sm">
+            <svg class="w-5 h-5 text-[#B08943]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L3 8.5v7L12 21l9-5.5v-7L12 3z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-9m0 0L3 8.5m9 3.5l9-3.5" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-extrabold text-[#132030] tracking-tight">کتاب کار علمی تنبیه — نسخه دوم</h1>
+            <p class="text-[11px] sm:text-xs text-[#475569]">منشور یکپارچه معماری-شناختی تربیت متعادل</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <!-- نوار پیشرفت مطالعه -->
+          <div class="bg-[#F6F5F0] border border-[#E2E0D8] rounded-xl px-3.5 py-2 flex items-center gap-2.5">
+            <div class="w-20 sm:w-24 h-1.5 bg-[#E2E0D8] rounded-full overflow-hidden">
+              <div id="progress-bar-fill" class="h-full bg-[#0F5E63] transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <span id="progress-text" class="text-xs font-bold text-[#132030]">۰ از ۸ فصل</span>
+          </div>
+
+          <!-- دکمه راهنمای اصول چهارگانه علمی -->
+          <button onclick="openPrinciplesModal()" class="bg-[#132030] hover:bg-[#0F5E63] text-[#F6F5F0] text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition flex items-center gap-2 cursor-pointer shadow-sm">
+            <svg class="w-4 h-4 text-[#B08943]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span class="hidden sm:inline">راهنمای اصول چهارگانه علمی</span>
+            <span class="sm:hidden">اصول چهارگانه</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- بدنه اصلی صفحه: سازه یکپارچه + پنل تحلیلی کناری -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+
+      <!-- ستون سازه منشور معماری-شناختی (۸ ستون در دسکتاپ) -->
+      <div class="lg:col-span-7 xl:col-span-8 flex flex-col items-center justify-center">
+        <div id="monolith-stage" class="w-full max-w-[650px] flex items-center justify-center">
+          <svg id="monolith-svg" viewBox="0 0 760 920" class="w-full h-auto max-h-[78vh] select-none overflow-visible" aria-label="منشور یکپارچه معماری-شناختی کتاب کار تنبیه">
+            <defs>
+              <linearGradient id="slateGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1E3046"/>
+                <stop offset="100%" stop-color="#132030"/>
+              </linearGradient>
+              <linearGradient id="petrolGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#147379"/>
+                <stop offset="100%" stop-color="#0F5E63"/>
+              </linearGradient>
+              <linearGradient id="crimsonGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#A13643"/>
+                <stop offset="100%" stop-color="#8E2A36"/>
+              </linearGradient>
+              <linearGradient id="bronzeGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#C9A35C"/>
+                <stop offset="100%" stop-color="#9A7432"/>
+              </linearGradient>
+              <linearGradient id="ivorySurface" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="100%" stop-color="#EFECE3"/>
+              </linearGradient>
+            </defs>
+
+            <!-- خطوط راهنمای فنی و مختصات مهندسی پس‌زمینه -->
+            <g stroke="#132030" stroke-opacity="0.1" stroke-width="1" pointer-events="none">
+              <line x1="380" y1="20" x2="380" y2="900" stroke-dasharray="4 6"/>
+              <line x1="60" y1="840" x2="700" y2="840"/>
+              <line x1="80" y1="715" x2="680" y2="715" stroke-dasharray="3 5"/>
+              <line x1="110" y1="455" x2="650" y2="455" stroke-dasharray="3 5"/>
+              <line x1="140" y1="220" x2="620" y2="220" stroke-dasharray="3 5"/>
+              <circle cx="380" cy="460" r="320" fill="none" stroke-dasharray="2 8"/>
+            </g>
+
+            <!-- ==================== بخش ۸: رأس و قله رصدخانه علمی ==================== -->
+            <g class="prism-part" data-chapter="8" tabindex="0" role="button" aria-label="فصل ۸: بانک پرسش و پاسخ علمی">
+              <polygon class="part-surface" points="380,40 485,152 380,182 275,152" fill="url(#slateGrad)" stroke="#B08943" stroke-width="1.8"/>
+              <!-- خطوط هندسی رصدخانه -->
+              <line x1="380" y1="40" x2="380" y2="182" stroke="#B08943" stroke-width="1.2" opacity="0.7"/>
+              <circle cx="380" cy="112" r="20" fill="none" stroke="#B08943" stroke-width="1.5"/>
+              <circle cx="380" cy="112" r="6" fill="#B08943" class="part-accent"/>
+              <text x="380" y="156" text-anchor="middle" fill="#F6F5F0" font-size="12.5" font-weight="700">بانک پرسش و پاسخ علمی</text>
+            </g>
+
+            <!-- ==================== بخش ۷: حلقه رده‌بندی و اطلس مفهومی ==================== -->
+            <g class="prism-part" data-chapter="7" tabindex="0" role="button" aria-label="فصل ۷: اطلس و جدول کلیدواژه‌ها">
+              <polygon class="part-surface" points="235,168 380,192 525,168 552,248 380,276 208,248" fill="url(#ivorySurface)" stroke="#132030" stroke-width="1.6"/>
+              <!-- مدارهای رده‌بندی -->
+              <ellipse cx="380" cy="222" rx="110" ry="22" fill="none" stroke="#0F5E63" stroke-width="1.3" stroke-dasharray="5 4"/>
+              <circle cx="290" cy="222" r="4.5" fill="#B08943"/>
+              <circle cx="470" cy="222" r="4.5" fill="#B08943"/>
+              <circle cx="380" cy="222" r="6" fill="#0F5E63" class="part-accent"/>
+              <text x="380" y="256" text-anchor="middle" fill="#132030" font-size="12.5" font-weight="800">اطلس و جدول کلیدواژه‌ها</text>
+            </g>
+
+            <!-- ==================== بخش ۶: تالار کاربست و آزمایشگاه موردی ==================== -->
+            <g class="prism-part" data-chapter="6" tabindex="0" role="button" aria-label="فصل ۶: داستان‌ها (مطالعات موردی) و تمرین‌های عملی">
+              <polygon class="part-surface" points="196,264 380,290 564,264 564,378 380,404 196,378" fill="#FFFFFF" stroke="#132030" stroke-width="1.6"/>
+              <!-- خطوط تقسیم‌بندی تالار آزمایشگاه -->
+              <line x1="380" y1="290" x2="380" y2="404" stroke="#E2E0D8" stroke-width="1.5"/>
+              <rect x="225" y="304" width="128" height="46" rx="6" fill="#F6F5F0" stroke="#B08943" stroke-width="1.2"/>
+              <rect x="407" y="304" width="128" height="46" rx="6" fill="#F6F5F0" stroke="#0F5E63" stroke-width="1.2"/>
+              <text x="289" y="331" text-anchor="middle" fill="#132030" font-size="11.5" font-weight="700">۴ مطالعه موردی</text>
+              <text x="471" y="331" text-anchor="middle" fill="#0F5E63" font-size="11.5" font-weight="700">۲ کارگاه عملی</text>
+              <text x="380" y="384" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">تالار کاربست و آزمایشگاه موردی</text>
+            </g>
+
+            <!-- ==================== بخش ۵: سنگ‌بنای مرکزی / پل تراز میان دو ستون ==================== -->
+            <g class="prism-part" data-chapter="5" tabindex="0" role="button" aria-label="فصل ۵: نقش واسطه پخته و نادان در تربیت">
+              <polygon class="part-surface" points="256,418 504,418 474,504 286,504" fill="url(#bronzeGrad)" stroke="#132030" stroke-width="1.8"/>
+              <!-- نماد پل تراز -->
+              <path d="M294 468 Q380 434 466 468" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+              <circle cx="380" cy="451" r="7" fill="#132030" stroke="#FFFFFF" stroke-width="1.8"/>
+              <text x="380" y="489" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="800">سنگ‌بنای واسطه پخته</text>
+            </g>
+
+            <!-- ==================== بخش ۳: ستون چپ سازه (ابزارهای متعادل و غیرفیزیکی) ==================== -->
+            <g class="prism-part" data-chapter="3" tabindex="0" role="button" aria-label="فصل ۳: روش‌های غیرفیزیکی و کارآمد">
+              <polygon class="part-surface" points="142,402 252,418 252,684 142,668" fill="url(#petrolGrad)" stroke="#132030" stroke-width="1.6"/>
+              <!-- خطوط مهندسی ستون -->
+              <line x1="168" y1="422" x2="168" y2="652" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1.5"/>
+              <line x1="226" y1="430" x2="226" y2="660" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1.5"/>
+              <circle cx="197" cy="492" r="18" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.5"/>
+              <path d="M189 492 L195 498 L206 485" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+              <text x="197" y="556" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="800">۹ روش</text>
+              <text x="197" y="576" text-anchor="middle" fill="#E2F2F2" font-size="11.5" font-weight="600">غیرفیزیکی</text>
+              <text x="197" y="596" text-anchor="middle" fill="#E2F2F2" font-size="11.5" font-weight="600">و کارآمد</text>
+            </g>
+
+            <!-- ==================== بخش ۴: ستون راست سازه (تحلیل تنش و شش آسیب) ==================== -->
+            <g class="prism-part" data-chapter="4" tabindex="0" role="button" aria-label="فصل ۴: هشدارها و شش آسیب تنبیه نادرست">
+              <polygon class="part-surface" points="508,418 618,402 618,668 508,684" fill="url(#crimsonGrad)" stroke="#132030" stroke-width="1.6"/>
+              <line x1="534" y1="430" x2="534" y2="660" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+              <line x1="592" y1="422" x2="592" y2="652" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+              <polygon points="563,474 581,506 545,506" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="1.8"/>
+              <line x1="563" y1="485" x2="563" y2="496" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="563" cy="501" r="1.3" fill="#FFFFFF"/>
+              <text x="563" y="556" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="800">تحلیل تنش</text>
+              <text x="563" y="576" text-anchor="middle" fill="#FCE7EA" font-size="11.5" font-weight="600">و ۶ آسیب</text>
+              <text x="563" y="596" text-anchor="middle" fill="#FCE7EA" font-size="11.5" font-weight="600">تنبیه نادرست</text>
+            </g>
+
+            <!-- ==================== بخش ۲: لایه فیلتر و تراز میانی بالای پی ==================== -->
+            <g class="prism-part" data-chapter="2" tabindex="0" role="button" aria-label="فصل ۲: چک‌لیست و فیلترهای پیش از اقدام">
+              <polygon class="part-surface" points="118,686 642,686 626,766 134,766" fill="#FFFFFF" stroke="#0F5E63" stroke-width="1.8"/>
+              <!-- سه لنز فیلتر طلایی -->
+              <circle cx="290" cy="718" r="10" fill="none" stroke="#B08943" stroke-width="2"/>
+              <circle cx="380" cy="718" r="10" fill="none" stroke="#0F5E63" stroke-width="2"/>
+              <circle cx="470" cy="718" r="10" fill="none" stroke="#B08943" stroke-width="2"/>
+              <line x1="300" y1="718" x2="370" y2="718" stroke="#E2E0D8" stroke-width="1.5"/>
+              <line x1="390" y1="718" x2="460" y2="718" stroke="#E2E0D8" stroke-width="1.5"/>
+              <text x="380" y="751" text-anchor="middle" fill="#132030" font-size="12.5" font-weight="800">لایه فیلترهای تشخیصی و چک‌لیست پیش از اقدام</text>
+            </g>
+
+            <!-- ==================== بخش ۱: پی و شالوده سازه (پایین‌ترین لایه) ==================== -->
+            <g class="prism-part" data-chapter="1" tabindex="0" role="button" aria-label="فصل ۱: مبانی، تعریف و زیربنای عاطفی">
+              <polygon class="part-surface" points="92,780 668,780 698,876 62,876" fill="url(#slateGrad)" stroke="#B08943" stroke-width="2"/>
+              <line x1="115" y1="824" x2="645" y2="824" stroke="#B08943" stroke-opacity="0.35" stroke-width="1.2"/>
+              <text x="380" y="814" text-anchor="middle" fill="#B08943" font-size="11.5" font-weight="700">شالوده و زیربنای عاطفی سازه (نقطه آغاز)</text>
+              <text x="380" y="852" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">فصل ۱: مبانی، تعریف تنبیه، اهداف تربیت و حساب عاطفی</text>
+            </g>
+
+            <!-- ==================== خط مسیر نورانی شماره‌دار ۰۱ تا ۰۸ ==================== -->
+            <path d="M 88 828 L 116 726 L 138 545 C 150 510, 460 595, 622 545 L 512 462 L 194 334 L 210 218 L 284 118"
+                  fill="none" stroke="#B08943" stroke-width="2" stroke-dasharray="6 5" opacity="0.72" pointer-events="none"/>
+
+            <!-- نشانگرهای شماره‌دار ۰۱ تا ۰۸ -->
+            <g id="monolith-nodes"></g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- ستون پنل تحلیلی کناری (۵ ستون در دسکتاپ، زیر سازه در موبایل) -->
+      <aside class="lg:col-span-5 xl:col-span-4 space-y-4">
+        <div class="academic-card rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-3">
+            <span id="panel-badge" class="text-xs font-extrabold text-[#0F5E63] bg-[#0F5E63]/10 px-3 py-1 rounded-lg">فصل ۰۱ • شالوده سازه</span>
+            <span id="panel-status" class="text-[11px] font-bold text-[#B08943]">نوبت مطالعه شما</span>
+          </div>
+          <h2 id="panel-title" class="text-lg sm:text-xl font-extrabold text-[#132030] mb-2 leading-8">تنبیه چیست و چه جایگاهی در تربیت دارد؟</h2>
+          <p id="panel-desc" class="text-sm text-[#475569] leading-7 mb-5">
+            شناخت تعریف علمی تنبیه، سه هدف کلان تربیت (شخصیت، حریت، تفکر)، زیربنای حساب عاطفی، تفاوت تهدید و تنبیه، و پروتکل تسلط بر اعصاب در لحظه خشم.
+          </p>
+          <div class="border-t border-[#E2E0D8] pt-4 flex items-center justify-between">
+            <span class="text-xs text-[#475569]">برای ورود با زوم ۱ ثانیه‌ای روی سازه کلیک کنید</span>
+            <button onclick="openChapterFromPanel()" class="bg-[#0F5E63] hover:bg-[#132030] text-white text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer">ورود به فصل</button>
+          </div>
+        </div>
+
+        <!-- راهنمای سریع مسیر صعودی -->
+        <div class="academic-card rounded-2xl p-5">
+          <h3 class="text-xs font-extrabold text-[#132030] uppercase tracking-wide mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#B08943]"></span>
+            <span>نقشه مسیر مطالعه (از پایه تا رأس)</span>
+          </h3>
+          <div id="mini-roadmap" class="grid grid-cols-4 gap-2"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ==================== نمای اختصاصی فصل‌ها ==================== -->
+  <div id="chapter-view" class="hidden fixed inset-0 z-30 overflow-y-auto architectural-grid">
+    <!-- دکمه بازگشت صرفاً آیکونی (گوشه بالا) -->
+    <button onclick="closeChapter()" aria-label="بازگشت به نمای کلی سازه"
+            class="fixed top-4 left-4 z-50 w-11 h-11 rounded-full bg-[#132030]/90 hover:bg-[#0F5E63] text-[#F6F5F0] border border-[#B08943]/40 shadow-lg flex items-center justify-center transition hover:scale-105 cursor-pointer">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+      </svg>
+    </button>
+
+    <div id="chapter-content" class="min-h-screen w-full"></div>
+  </div>
+
+  <!-- ==================== مودال راهنمای اصول چهارگانه علمی ==================== -->
+  <div id="principles-modal" class="hidden fixed inset-0 z-50 bg-[#132030]/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] border border-[#E2E0D8] rounded-3xl max-w-3xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between gap-4 border-b border-[#E2E0D8] pb-4 mb-5">
+        <div>
+          <span class="text-xs font-bold text-[#B08943]">بسم الله الرحمن الرحیم</span>
+          <h2 class="text-xl font-extrabold text-[#132030] mt-1">راهنمای اصول چهارگانه علمی کتاب کار</h2>
+        </div>
+        <button onclick="closePrinciplesModal()" aria-label="بستن" class="w-10 h-10 rounded-full bg-[#F6F5F0] hover:bg-[#E2E0D8] text-[#132030] flex items-center justify-center cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm leading-7 text-[#475569]">
+        <div class="bg-[#F6F5F0] rounded-2xl p-4 border border-[#E2E0D8]">
+          <h3 class="font-extrabold text-[#132030] mb-1">اصل اول؛ همراهی و ریشه‌یابی پیش از توصیه به ترک خشونت</h3>
+          <p>برخورد سفت‌وسخت و نصیحت‌آمیز برای منع خشونت در پاسخ اول باعث گارد گرفتن والدین می‌شود. ابتدا باید با والد همدلی کرد، خستگی و دغدغه او را دید و علت رفتار کودک را ریشه‌یابی نمود؛ سپس به‌آرامی و مرحله‌به‌مرحله به سمت روش‌های غیرفیزیکی، محترمانه و کارآمد هدایت کرد. (تنبیه بدنی و تحقیر در هیچ حالتی توصیه نمی‌شود.)</p>
+        </div>
+        <div class="bg-[#F6F5F0] rounded-2xl p-4 border border-[#E2E0D8]">
+          <h3 class="font-extrabold text-[#0F5E63] mb-1">اصل دوم؛ پرسیدن و در نظر گرفتن سن کودک (با احترام به حریم خصوصی)</h3>
+          <p>درک و ظرفیت روحی کودک خردسال با کودک دبستانی و پیش‌نوجوان کاملاً متفاوت است. در صورت امتناع والد از بیان سن دقیق، به تصمیم او احترام گذاشته می‌شود و از دوره کلی سنی یا ارائه راهکار در دو تا سه سطح سنی استفاده می‌گردد.</p>
+        </div>
+        <div class="bg-[#F6F5F0] rounded-2xl p-4 border border-[#E2E0D8]">
+          <h3 class="font-extrabold text-[#B08943] mb-1">اصل سوم؛ معیارهای اصلی در راهنمایی</h3>
+          <ul class="list-disc pr-5 space-y-1.5 mt-1.5">
+            <li><strong>شناخت روحیه و مزاج کودک:</strong> هم در واکنش به تنبیه (حساس و زودرنج در برابر پرانرژی و مقاوم) و هم در نحوه اشتباه کردن (حواس‌پرت، عجول، کنجکاو یا کند).</li>
+            <li><strong>تسلط والدین بر اعصاب:</strong> تنبیه هرگز نباید برای تخلیه خشم یا خستگی والد انجام شود.</li>
+            <li><strong>ترکیب محبت با بازدارندگی:</strong> قانون‌گذاری تنها در کنار رابطه صمیمی و محبت روزمره اثر سازنده دارد.</li>
+            <li><strong>واسطه پخته (به‌کارگیری مشروط):</strong> تنها زمانی پیشنهاد می‌شود که فرد آگاه و دلسوز در دسترس باشد.</li>
+          </ul>
+        </div>
+        <div class="bg-[#F6F5F0] rounded-2xl p-4 border border-[#E2E0D8]">
+          <h3 class="font-extrabold text-[#132030] mb-1">اصل چهارم؛ ارجاع به داستان و تمرین</h3>
+          <p>بر اساس کلیدواژه‌های موضوعی، داستان‌های واقعی (مطالعات موردی) و تمرین‌های عملی فصل ۶ متناسب با موقعیت والدین پیشنهاد و پیوند داده می‌شوند.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نوتیفیکیشن ظریف -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 opacity-0 pointer-events-none transition-all duration-300 bg-[#132030] text-[#F6F5F0] border border-[#B08943]/50 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold shadow-xl"></div>
+
+  <script>
+    /* =========================================================================
+       داده‌های کامل کتاب کار علمی تنبیه (نسخه دوم)
+    ========================================================================= */
+    const CHAPTERS_META = [
+      { id: 1, num: '۰۱', partName: 'شالوده سازه', title: 'مبانی، تعریف و زیربنای عاطفی', desc: 'تعریف علمی تنبیه، سه هدف کلان تربیت (شخصیت، حریت، تفکر)، شبیه‌ساز حساب عاطفی، تفاوت تهدید و تنبیه، ۶ ابزار پیش از تنبیه و پروتکل تسلط بر اعصاب.', nodeX: 88, nodeY: 828 },
+      { id: 2, num: '۰۲', partName: 'لایه فیلتر تشخیصی', title: 'چک‌لیست و فیلترهای پیش از اقدام', desc: 'پیش‌نیاز غلبه نکردن عصبانیت، سه فیلتر طلایی، پنج شرط تکمیلی اثرگذاری و موتور چک‌لیست تعاملی ۵ سؤالی خودارزیابی والدین.', nodeX: 116, nodeY: 726 },
+      { id: 3, num: '۰۳', partName: 'ستون چپ سازه', title: 'روش‌های غیرفیزیکی و کارآمد', desc: 'جعبه‌ابزار فیلترپذیر ۹ روش متعادل و غیرفیزیکی جایگزین تنبیه بدنی بر اساس سن، موقعیت جمعی و مرحله ترمیم رابطه.', nodeX: 138, nodeY: 545 },
+      { id: 4, num: '۰۴', partName: 'ستون راست سازه', title: 'هشدارها و شش آسیب تنبیه نادرست', desc: 'داشبورد تحلیل ریسک و بررسی دقیق شش آسیب پرهزینه روانی-رفتاری ناشی از تنبیه نادرست، مکرر یا احساسی.', nodeX: 622, nodeY: 545 },
+      { id: 5, num: '۰۵', partName: 'سنگ‌بنای مرکزی', title: 'نقش واسطه پخته و نادان در تربیت', desc: 'مقایسه تعاملی وظایف واسطه پخته (پل آشتی) در برابر خطرات واسطه نادان (شکاف تربیتی) و قانون طلایی مدیریت جمع.', nodeX: 512, nodeY: 462 },
+      { id: 6, num: '۰۶', partName: 'تالار کاربست', title: 'داستان‌ها (مطالعات موردی) و تمرین‌ها', desc: '۴ مطالعه موردی واقعی با پرسش‌های فکرورزی و یادداشت شخصی + ۲ کارگاه عملی (بازنگری هفتگی و نقشه حساب عاطفی).', nodeX: 194, nodeY: 334 },
+      { id: 7, num: '۰۷', partName: 'حلقه رده‌بندی', title: 'اطلس و جدول کلیدواژه‌ها', desc: 'اطلس جامع و جستجوگر زنده تمام محورهای موضوعی و کلیدواژه‌های کتاب کار با تفکیک دسته‌های کاربردی و مبانی.', nodeX: 210, nodeY: 218 },
+      { id: 8, num: '۰۸', partName: 'قله رصدخانه', title: 'بانک پرسش و پاسخ علمی', desc: 'کنسول جستجوپذیر ۲۰ پرسش پرتکرار والدین با پاسخ کوتاه، تحلیل تکمیلی، هدف تربیتی و پیوند مستقیم به مطالعات موردی.', nodeX: 284, nodeY: 118 }
+    ];
+
+    const CH3_METHODS = [
+      { id: 1, title: 'تذکر شفاف و مستقیم', tags: ['young'], badge: 'سنین پایین‌تر', desc: 'بیان آرام، کوتاه و روشنِ اینکه دقیقاً چه کاری اشتباه بوده و چه انتظاری از کودک می‌رود.' },
+      { id: 2, title: 'سکوت معنادار', tags: ['young', 'older'], badge: 'بازدارنده ملایم', desc: 'کم کردن گفت‌وگو و ایجاد فضای جدی برای مدتی کوتاه تا کودک متوجه ناراحتی شما شود و به رفتار خود فکر کند.' },
+      { id: 3, title: 'نگاه جدی و معنادار', tags: ['young', 'older', 'group'], badge: 'مناسب جمع', desc: 'انتقال پیام نارضایتی با زبان بدن آرام و قاطع، بدون توهین یا فریاد.' },
+      { id: 4, title: 'محرومیت محدود از یک امتیاز دوست‌داشتنی', tags: ['young', 'older'], badge: 'متوسط و دقیق', desc: 'کوتاه کردن یا حذف موقت یک تفریح، بازی یا برنامه مورد علاقه که متناسب با خطای کودک باشد (مانند شرکت ندادن در یک برنامه تفریحی خاص).' },
+      { id: 5, title: 'فاصله‌گیری کوتاه‌مدت (قهر کنترل‌شده)', tags: ['older'], badge: 'مشروط به کوتاه بودن', desc: 'فاصله گرفتن محترمانه برای نشان دادن جدیت موضوع، با این شرط مهم که طولانی نشود؛ زیرا طولانی شدن فاصله یا شخصیت کودک را می‌شکند و او را فراری می‌دهد، یا باعث بی‌تفاوتی او می‌شود.' },
+      { id: 6, title: 'روش غیرمستقیم و کنایه', tags: ['older'], badge: 'سنین بالاتر', desc: 'برای کودکانی که فهم بالایی دارند، یک اشاره ظریف و غیرمستقیم بسیار مؤثرتر از سرزنش مستقیم است.' },
+      { id: 7, title: 'تشویق رفتار درست دیگران', tags: ['young', 'older', 'group'], badge: 'الگوساز', desc: 'گاهی به جای سرزنش مستقیم کودکِ خطاکار، تشویق رفتار خوب خواهر، برادر یا همسالان، او را به فکر فرو می‌برد و وادار به اصلاح می‌کند.' },
+      { id: 8, title: 'اصل تغافل (نادیده گرفتن هوشمندانه)', tags: ['young', 'older', 'group'], badge: 'مدیریت جمع', desc: 'در برابر خطاهای کوچک، یا زمانی که حضور جمع و افراد ناآگاه مانع برخورد درست است، طوری رفتار کنید که گویی متوجه خطا نشده‌اید تا هم حرمت کودک حفظ شود و هم اقتدار تربیتی شما آسیب نبیند.' },
+      { id: 9, title: 'تشویق پس از جبران و ترمیم رابطه', tags: ['repair'], badge: 'ترمیم و تثبیت', desc: 'هرگاه کودک اشتباهش را پذیرفت و آن را جبران کرد، حتماً برای جبرانش تشویقش کنید و در فرصت‌های بعدی با محبت او را سیراب نمایید تا بداند همان‌طور که کار بد پیامد دارد، اصلاح رفتار نیز پاداش و امنیت می‌آورد.' }
+    ];
+
+    const CH4_HARMS = [
+      {
+        id: 1,
+        title: '۱. شکسته شدن شخصیت، انزوا و سرخوردگی',
+        summary: 'تنبیه نادرست، شخصیت کودک را در هم می‌شکند و او را منزوی، سرخورده و افسرده می‌سازد.',
+        causes: [
+          'تعلق گرفتن تنبیه به شخصیت کودک به جای رفتارش: تنبیه و تحقیر پیش چشم دیگران، مقایسه او با همسالان و به رخ کشیدن آن‌ها، یا استفاده از کلمات توهین‌آمیز مستقیم به عزت‌نفس او ضربه می‌زند.',
+          'در نظر نگرفتن ظرفیت روحی کودک: اگر میزان ترس و فشار بیش از توان و تحمل کودک حساس باشد، به جای اصلاح، روحیه‌اش می‌شکند و از حرکت بازمی‌ماند.',
+          'یادآوری مداوم اشتباه پس از تنبیه و پشیمانی: دوباره به رخ کشیدن اشتباهی که اصلاح شده، او را تحقیر می‌کند، احساس بی‌عدالتی می‌دهد و انگیزه عذرخواهی در آینده را از بین می‌برد.'
+        ]
+      },
+      {
+        id: 2,
+        title: '۲. دور شدن کودک از والدین',
+        summary: 'تربیت سالم بر پایه ارتباط گرم شکل می‌گیرد، اما تنبیه نادرست این پیوند را سست کرده و بذر دوری و کینه می‌کارد.',
+        causes: [
+          'برخورد سنگین‌تر از میزان صمیمیت موجود: وقتی سخت‌گیری بیشتر از سرمایه محبت و رفاقت باشد، رشته عاطفی آسیب می‌بیند.',
+          'ظلم تلقی شدن برخورد والد: در خطای سهوی، ناآگاهی از قانون، پشیمانی کودک یا روشن نکردن علت برخورد.',
+          'توهین به شخصیت و بی‌توجهی به تحمل کودک که به مرور باعث کینه و سردی نسبت به والدین می‌شود.',
+          'سپردن تنبیه به افراد غیرمرتبط (برادر، خواهر یا اقوام): کودک برای آن شخص حق دخالت قائل نیست و هم از آن فرد و هم از والدین فاصله می‌گیرد.'
+        ]
+      },
+      {
+        id: 3,
+        title: '۳. روی آوردن کودک به لجاجت و پرخاشگری',
+        summary: 'روحیه کودکان یکسان نیست؛ برخی در برابر فشار نه تنها اصلاح نمی‌شوند، بلکه واکنش منفی نشان داده و پرخاشگر می‌شوند.',
+        causes: [
+          'به‌کارگیری یک روش ثابت برای همه روحیه‌ها بدون توجه به مزاج مقاوم یا پرانرژی کودک.',
+          'زیاده‌روی در سرزنش و ملامت که آتش لجاجت را شعله‌ور می‌سازد و مسیر تربیت را بسیار دشوارتر می‌کند.'
+        ]
+      },
+      {
+        id: 4,
+        title: '۴. دست بردن کودک به دیگرآزاری',
+        summary: 'تنبیه‌های مکرر و نابجا باعث انباشت فشار و عقده‌های روانی در درون کودک می‌شود.',
+        causes: [
+          'کودک برای تخلیه فشار درونی به آزار دوستان، همکلاسی‌ها یا بچه‌های کوچک‌تر روی می‌آورد و اغلب دقیقاً به همان شکلی که خودش تنبیه شده رفتار می‌کند.',
+          'این آسیب به دوران کودکی محدود نمی‌ماند و آثار آن در روابط اجتماعی و حتی زندگی مشترک بزرگسالی نیز دیده می‌شود.'
+        ]
+      },
+      {
+        id: 5,
+        title: '۵. روی آوردن کودک به فرار، نیرنگ و دروغ‌گویی',
+        summary: 'استفاده یک‌بعدی و مداوم از ترس و تنبیه بدون محبت و امنیت، فضای خانه را برای کودک ناامن می‌کند.',
+        causes: [
+          'کودک حس می‌کند راهی برای پذیرفتن اشتباه ندارد؛ بنابراین برای نجات خودش به فرافکنی، تقصیر را گردن دیگران انداختن، پنهان‌کاری، نیرنگ و دروغ‌گویی پناه می‌برد.'
+        ]
+      },
+      {
+        id: 6,
+        title: '۶. دل‌زدگی و بیزاری از اصلِ ارزش و رفتار درست',
+        summary: 'یکی از پنهان‌ترین و ماندگارترین آسیب‌ها، تداعی و شرطی‌سازی منفی نسبت به خودِ کار خوب است.',
+        causes: [
+          'ناراحتی و دل‌زدگی کودک تنها به والد یا مربی محدود نمی‌ماند؛ بلکه به اصل آن ارزش یا مهارت تربیتی (مانند درس خواندن، قرآن و عبادت، کتاب‌خوانی یا نظم) سرایت می‌کند.'
+        ]
+      }
+    ];
+
+    const CH6_STORIES = [
+      {
+        id: 'story1',
+        title: 'داستانک ۱: جایزه خودنویس',
+        keywords: ['کنایه و اشاره', 'بدقولی و تأخیر', 'کودکان بزرگ‌تر'],
+        body: 'یکی از شاگردان همیشه دیرتر از وقت مقرر به کلاس می‌آمد. یک روز استاد به محض ورود او به کلاس، خودنویس زیبایی به عنوان جایزه به او داد. دانش‌آموز که دلیلی برای دریافت جایزه نمی‌دید، با تعجب منتظر توضیح ماند. استاد با آرامش گفت: «این جایزه فقط به خاطر این است که شما همیشه سر وقت حاضر می‌شوید.» دانش‌آموز تکانی خورد، خجالت کشید و از آن روز دیگر هرگز دیر به کلاس نیامد.',
+        questions: [
+          'چرا این برخورد آرام و غیرمستقیم استاد، بدون آنکه هیچ سرزنش یا دعوایی بکند، توانست رفتار دانش‌آموز را برای همیشه اصلاح کند؟',
+          'به نظر شما اگر همین کار برای یک کودک خردسال (مثلاً پنج‌ساله) انجام می‌شد، آیا متوجه منظور استاد می‌شد؟ این روش از چه سنی و برای چه نوع روحیه‌هایی مناسب است؟',
+          'چه مرزی بین «کنایه محترمانه و بیدارکننده» با «تمسخر و تحقیر کودک» وجود دارد تا این روش به شخصیت فرزندمان آسیب نزند؟'
+        ],
+        tips: ['برای فرزندانی که درک و هوش اجتماعی بالایی دارند، گاهی یک کنایه محترمانه و آرام بدون هیچ سرزنش مستقیم، بسیار عمیق‌تر از دعوا کردن اثر می‌گذارد.']
+      },
+      {
+        id: 'story2',
+        title: 'داستان ۲: خیال‌بافی (ماجرای ارشیا)',
+        keywords: ['دروغ‌گویی', 'خیال‌پردازی برای جلب توجه', 'صمیمیت قبلی', 'قهر کوتاه‌مدت', 'واسطه پخته', 'جبران با استعداد واقعی'],
+        body: 'ارشیا مدام برای همکلاسی‌هایش داستان‌های خیالی و دروغ تعریف می‌کرد؛ از تولد پرزرق‌وبرق و هدیه گرفتن یک اسب از پدرش تا سفرهای پرهزینه به اروپا و پاریس. یک بار هم که تکلیفش را ننوشته بود، برای فرار از مؤاخذه ناظم مدرسه، به دروغ گفت پدر و مادرش جدا شده‌اند و خودش در بیمارستان متوجه شده تومور مغزی دارد. ناظم که متأثر شده بود، پدر ارشیا را به مدرسه دعوت کرد و مشخص شد تمام حرف‌های ارشیا ساختگی بوده است.\n\nرابطه ارشیا با پدرش بسیار صمیمی و رفاقتی بود؛ با هم کوه و استخر می‌رفتند. پدر باهوش ارشیا پس از بازگشت از مدرسه، نه فریاد زد و نه برخورد فیزیکی کرد؛ فقط دو روز با ارشیا حرف نزد. این سکوت و فاصله برای ارشیا که عاشق پدرش بود بسیار سنگین تمام شد.\n\nآخر هفته، آقای ادیبی (مربی ارشیا) در نقش واسطه با ارشیا صحبت کرد و دلسوزانه توضیح داد که دروغ‌هایش چقدر پدرش را ناراحت کرده، در حالی که پدرش هنوز او را پسر خوبی می‌داند و استعداد واقعی خطاطی زیبا دارد. ارشیا تصمیم گرفت با کمک مربی، نمایشگاه خطاطی در بازارچه خیریه مدرسه برپا کند. روز نمایشگاه، وقتی پدرش با لبخند وارد مدرسه شد و کار ارزشمند او را دید، کدورت برطرف شد و صمیمیت به رابطه بازگشت.',
+        questions: [
+          'چرا قهر دو روزه پدر ارشیا بدون هیچ فریاد یا تنبیه بدنی، تا این اندازه روی او اثر گذاشت؟',
+          'اگر رابطه قبلی پدر و پسر صمیمی نبود، آیا این روش جواب می‌داد؟',
+          'نقش آقای ادیبی (واسطه) در روشن کردن اشتباه، حفظ عزت‌نفس و ایجاد انگیزه جبران در ارشیا چه بود؟'
+        ],
+        tips: [
+          'زیربنای موفقیت پدر ارشیا، رفاقت و محبت فراوان پیش از خطا بود.',
+          'واسطه پخته هم علت ناراحتی پدر را روشن کرد، هم عزت‌نفس ارشیا را حفظ نمود و هم مسیر جبران (استفاده از استعداد واقعی) را نشانش داد.'
+        ]
+      },
+      {
+        id: 'story3',
+        title: 'داستان ۳: تئاتر یا بلای جون (ماجرای پژمان)',
+        keywords: ['حسادت', 'غرور', 'لجاجت', 'نپذیرفتن اشتباه', 'محرومیت از امتیاز یا تفریح', 'نقش مربی یا دوست', 'مسئولیت‌پذیری', 'جبران اشتباه'],
+        body: 'پژمان برای بازی در نقش اصلی تئاتر گروهشان زحمت زیادی کشیده بود، اما وقتی هم‌گروهی جدیدش (علی) در تست بازیگری بهتر عمل کرد و نقش اول را گرفت، پژمان دلخور و کم‌انگیزه شد. او سر تمرین‌ها دیر می‌آمد و روز اجرای اصلی نیز دیر رسید و دیالوگ‌ها را فراموش کرد. گروه آخر شد و بین پژمان و دوستانش درگیری پیش آمد.\n\nدر خانه، مادرش با عصبانیت او را مؤاخذه کرد و تهدید نمود، اما پژمان مقاومت کرد و واقعیت را نگفت. دو روز بعد دوستش ناصر با آرامش با او حرف زد ولی پژمان به خاطر غرور زیر بار نرفت. روز جمعه، مربی صمیمی گروه (آقای اسدی) نام پژمان را در فهرست اردوی کوه‌پیمایی نگذاشت. این محرومیت پژمان را به‌شدت درگیر فکر کرد. پس از اردو، ناصر گفت که مربی درباره «غرور» و پذیرفتن سهم خود در اشتباه صحبت کرده است.\n\nاین جمله مثل آبی روی آتش غرور پژمان بود. او با آقای اسدی تماس گرفت و مربی از او خواست علاوه بر عذرخواهی، برنامه‌ای عملی برای جبران عقب‌افتادگی گروه و ترمیم دوستی با بچه‌ها طراحی کند و قول داد در این مسیر همراهش باشد.',
+        questions: [
+          'چرا پرخاشگری و تهدید مادر پژمان در ابتدای داستان هیچ نتیجه‌ای نداد و باعث پنهان‌کاری او شد؟',
+          'چرا محرومیت از اردوی کوه‌پیمایی توانست غرور پژمان را بشکند؟',
+          'چرا آقای اسدی از پژمان خواست علاوه بر عذرخواهی، یک اقدام عملی برای جبران انجام دهد؟'
+        ],
+        tips: [
+          'محرومیت منطقی از یک برنامه دوست‌داشتنی (اردو)، وقتی با دلبستگی قبلی همراه باشد، بدون هیچ پرخاشگری باعث بیداری وجدان و تقویت «حریت» (پذیرش اشتباه) می‌شود.',
+          'گفت‌وگوی دوم واسطه زمانی اثر کرد که کودک ابتدا پیامد واقعی رفتار خود را لمس کرده بود.'
+        ]
+      },
+      {
+        id: 'story4',
+        title: 'داستان ۴: بذرِ بیزاری (ماجرای امیرحسین و کلاس قرآن)',
+        keywords: ['سخت‌گیری یک‌بعدی', 'زیاده‌روی در سرزنش و ملامت', 'بیزاری از اصل ارزش', 'شرطی‌سازی منفی', 'ترکیب محبت و بازدارندگی', 'تغییر روش'],
+        body: 'آقای رضایی از صمیم قلب به قرآن علاقه داشت و آرزویش بود پسر نه‌ساله‌اش، امیرحسین، با قرآن انس بگیرد. امیرحسین اولش با ذوق و شوق به کلاس می‌رفت، اما آقای رضایی برای اینکه پسرش از همه جلوتر باشد، هر شب برنامه سفت‌وسختی گذاشت و با هر غلط یا حواس‌پرتی اخم می‌کرد، او را با پسرخاله‌اش مقایسه می‌کرد و از بازی و کارتون محرومش می‌نمود.\n\nدو ماه بعد، هر وقت صدای تلاوت می‌آمد یا پدر می‌گفت «قرآنت را بیاور»، امیرحسین دل‌درد بهانه می‌کرد و می‌گفت از این کلاس متنفر است. آقای رضایی با دایی باتجربه‌اش درددل کرد و دایی با لحنی بیدارکننده گفت: «اگر می‌خواهی تا آخر عمر از قرآن متنفر شود، همین‌طوری سخت‌گیری کن! توی ذهن امیرحسین، قرآن مساوی شده با اخم و محرومیت. بچه از قرآن بدش نمی‌آید؛ از فشار و استرس کنار آن فرار می‌کند.»\n\nآقای رضایی از فردا تمام جریمه‌ها و تمرین‌های اجباری را کنار گذاشت، قصه‌های جذاب قرآنی تعریف کرد و داوطلبانه خواندن او را با لبخند و آغوش تشویق نمود. چند هفته بعد، دوباره برق شوق روزهای اول در چشم‌های امیرحسین زنده شد.',
+        questions: [
+          'با وجود اینکه فضای کلی خانه آقای رضایی خوب و مذهبی بود، چرا امیرحسین نسبت به قرآن احساس بیزاری پیدا کرد؟',
+          'جمله دایی درباره کدام کارهای دیگر خانه مثل مشق نوشتن، کتاب‌خوانی یا مرتب کردن اتاق هم صادق است؟',
+          'در خانه شما، آیا کار ارزشمندی هست که به خاطر فشار یا تنبیه تکراری تلخ شده باشد؟ برای شیرین کردن دوباره آن چه تغییری می‌توانید بدهید؟'
+        ],
+        tips: [
+          'سرایت تلخی تنبیه به کار خوب: هر ارزش خوبی اگر با فشار، مقایسه و سرزنش گره بخورد، ذهن کودک از اصل آن بیزار می‌شود.',
+          'خوب بودن نیت کافی نیست؛ روش غلط تمام زحمات را بر باد می‌دهد.',
+          'ترمیم با برداشتن فشار: باید مدتی فشار را متوقف کرد و دوباره میان آن فعالیت و حس امنیت و شادی پیوند ساخت.'
+        ]
+      }
+    ];
+
+    const CH7_KEYWORDS = [
+      { cat: '1.1', axis: 'آسیب‌های نبود قانون و بازدارندگی', chapter: 1, terms: ['نبود قانون و بازدارندگی', 'لوس‌بازی و خامی', 'بی‌مسئولیتی'] },
+      { cat: '1.1', axis: 'خطاها و آسیب‌های رفتاری والد', chapter: 4, terms: ['منع تنبیه بدنی', 'علت گرایش به برخورد خشن', 'سخت‌گیری یک‌بعدی', 'زیاده‌روی در سرزنش و ملامت', 'تحقیر در جمع', 'توهین به شخصیت', 'مقایسه با همسالان', 'مقایسه ذهنی', 'یادآوری مداوم اشتباه گذشته', 'سپردن تنبیه به افراد غیرمرتبط', 'فاصله زمانی بین خطا و تنبیه', 'پشیمانی والد', 'نوسان رفتاری والد', 'تضعیف اقتدار والد', 'انگاره ذهنی و سیر تربیتی والد', 'انتقال نسلی خشونت', 'عادی‌انگاری و توجیهات تنبیه بدنی', 'درماندگی تربیتی و باور به کارآمدی کتک', 'عذاب وجدان پس از تنبیه بدنی', 'اختلاف والدین درباره تنبیه بدنی'] },
+      { cat: '1.1', axis: 'آسیب‌های روانی و رفتاری در کودک', chapter: 4, terms: ['شکسته شدن شخصیت', 'انزوا و سرخوردگی', 'ترس بیش از حد کودک', 'دور شدن از والدین', 'احساس ظلم', 'کینه و سردی', 'لجاجت', 'پرخاشگری', 'آموزش ناخواسته پرخاشگری', 'دیگرآزاری', 'عقده روانی', 'فرار و پنهان‌کاری', 'نیرنگ', 'فرافکنی', 'دروغ‌گویی', 'عادی شدن و بی‌اثر شدن تنبیه', 'بیزاری از اصل ارزش', 'شرطی‌سازی منفی', 'تداوم چرخه خشونت'] },
+      { cat: '1.1', axis: 'آسیب‌های واسطه نادان', chapter: 5, terms: ['واسطه نادان (ناپخته)', 'جانب‌داری نابجا', 'سرزنش والد در حضور کودک', 'جابه‌جایی ظالم و مظلوم', 'شکستن ابهت والد', 'جری شدن و سرکشی کودک', 'سوءاستفاده از اختلاف بزرگ‌ترها', 'تسویه‌حساب واسطه با والد ناراحت', 'مهربانی و دلسوزی نابه‌جا', 'قهرمان شدن واسطه در زمان نادرست'] },
+      { cat: '1.1', axis: 'رفتارهای مسئله‌دار کودک (نیازمند ریشه‌یابی)', chapter: 6, terms: ['بدقولی و تأخیر', 'خیال‌پردازی برای جلب توجه', 'جلب توجه منفی', 'حسادت', 'غرور', 'نپذیرفتن اشتباه', 'بهانه‌تراشی', 'دعوا و درگیری', 'بی‌توجهی به تکلیف', 'خستگی و ناتوانی در بیان احساسات', 'عادت سهل‌انگاری', 'پشیمانی تصنعی'] },
+      { cat: '1.2', axis: 'شرایط و مدیریت روحی والد', chapter: 1, terms: ['تسلط بر اعصاب', 'غلبه نکردن عصبانیت', 'مکث در لحظه خشم', 'پرهیز از تخلیه خشم والد', 'همدلی و همراهی با والد', 'پرهیز از یک‌دندگی', 'تغییر روش', 'ترکیب محبت و بازدارندگی', 'بازنگری باورهای تربیتی گذشته', 'مهار لحظه انفجار و خشم فیزیکی', 'خروج گام‌به‌گام از چرخه خشونت'] },
+      { cat: '1.2', axis: 'فیلترها و شرایط اثرگذاری پیش از برخورد', chapter: 2, terms: ['اشتباه سهوی', 'حواس‌پرتی طبیعی', 'مدارا در خطاهای اولیه', 'آگاهی کودک از خطا', 'پشیمانی واقعی و خودجوش', 'روشن بودن علت برخورد', 'فرصت عذرخواهی و جبران', 'تناسب با میزان صمیمیت', 'دلداری و همراهی'] },
+      { cat: '1.2', axis: 'اقدامات مقدماتی و جایگزین پیش از تنبیه', chapter: 1, terms: ['الگوسازی و تقلید', 'تغافل (نادیده گرفتن هوشمندانه)', 'گفت‌وگو و ریشه‌یابی', 'ریشه‌یابی رفتار کودک', 'تذکر آرام در خلوت', 'یادآوری قانون', 'تشویق رفتار درست', 'به‌تعویق انداختن تنبیه به دلایل مختلف'] },
+      { cat: '1.2', axis: 'روش‌های غیرفیزیکی و مراحل ترمیم پس از تنبیه', chapter: 3, terms: ['تذکر مستقیم و شفاف', 'سکوت معنادار', 'نگاه جدی و معنادار', 'محرومیت محدود', 'محرومیت از امتیاز یا تفریح', 'قهر کوتاه‌مدت (فاصله‌گیری کنترل‌شده)', 'کنایه و اشاره', 'تشویق رفتار خوب دیگران (با رعایت مقایسه نکردن)', 'جبران اشتباه', 'جبران با استعداد واقعی', 'ترمیم رابطه', 'تشویق پس از جبران', 'به فراموشی سپردن خطا', 'مهار فیزیکی ایمن در لحظه خطر', 'عذرخواهی و ترمیم پس از برخورد فیزیکی'] },
+      { cat: '1.2', axis: 'به‌کارگیری درست واسطه و مدیریت جمع', chapter: 5, terms: ['واسطه پخته (آگاه)', 'به‌کارگیری مشروط واسطه', 'تفهیم و توجیه خطای کودک در خلوت', 'شفاعت و پادرمیانی', 'ایجاد پل آشتی', 'کنترل احساسات واسطه', 'هماهنگی با والد', 'مدیریت جمع', 'تغافل در حضور واسطه نادان', 'مدیریت خشونت همسر یا اطرافیان'] },
+      { cat: '2', axis: 'ماهیت و مفاهیم پایه', chapter: 1, terms: ['تعریف تنبیه', 'کارکرد تنبیه', 'بازدارندگی', 'تفاوت تنبیه و تهدید', 'تنبیه به‌عنوان آخرین راهکار', 'نبود نسخه واحد'] },
+      { cat: '2', axis: 'زیربنای عاطفی و روان‌شناختی', chapter: 1, terms: ['احساس ترس و نگرانی', 'عشق و دلبستگی', 'زیربنای محبت', 'حساب عاطفی', 'صمیمیت قبلی'] },
+      { cat: '2', axis: 'اهداف تربیت', chapter: 1, terms: ['اهداف تربیت', 'شخصیت (هویت مستقل و اعتمادبه‌نفس)', 'حریت (آزادمنشی)', 'تفکر (قدرت تشخیص و تحلیل)', 'نیروهای سازنده', 'راه‌اندازی استعدادهای ویژه', 'مسئولیت‌پذیری'] },
+      { cat: '2', axis: 'شناخت کودک و تفاوت‌های فردی', chapter: 2, terms: ['سن کودک', 'دوره سنی (خردسال، دبستان، پیش‌نوجوان)', 'جنسیت (تفاوت دختر و پسر)', 'درک و فهم کودک', 'ظرفیت روحی کودک', 'شناخت روحیه و مزاج کودک', 'روحیه حساس و زودرنج', 'روحیه پرانرژی و مقاوم', 'صفات ذاتی در برابر رفتار اختیاری', 'کندی', 'پرجنب‌وجوشی و عجله', 'خجالتی بودن', 'چپ‌دستی', 'تفاوت استعدادها'] },
+      { cat: '2', axis: 'مفهوم واسطه و نقش‌ها', chapter: 5, terms: ['واسطه در تربیت', 'نقش پدر و مادر', 'نقش پدربزرگ و مادربزرگ', 'نقش مربی یا دوست'] }
+    ];
+
+    const CH8_QAS = [
+      { id: 1, axis: 1, kw: 'نبود قانون و بازدارندگی', goal: 'تقویت تفکر', q: 'اگر اصلاً فرزندم را تنبیه نکنم و همیشه با او مهربان باشم، لوس و بی‌نظم نمی‌شود؟', short: 'بله، ممکن است لوس و بی‌نظم شود. برای جلوگیری از این اتفاق، مهربانی باید در کنار قانون‌های روشن و ساده باشد؛ یعنی هم دوستش داشته باشید و هم اگر کار اشتباهی کرد، با آرامش و جدیت جلویش را بگیرید.', full: 'وقتی در خانه قانون‌های مشخصی وجود دارد و این قانون‌ها به‌درستی (مستقیم یا غیرمستقیم) به کودک منتقل شده است، کودک در فضای آرام خانه نتیجه کارهایش را می‌بیند. به این ترتیب کم‌کم یاد می‌گیرد فقط دنبال خواست همان لحظه‌اش نباشد، بلکه قبل از انجام هر کاری به نتیجه‌اش فکر کند و انتخاب بهتری داشته باشد.', link: { label: 'تمرین ۲: نقشه حساب عاطفی', tab: 'exercises', target: 'ex2' } },
+      { id: 2, axis: 1, kw: 'نبود قانون و بازدارندگی', goal: 'تقویت تفکر', q: 'می‌ترسم اگر برای کودک خردسالم قانون بگذارم و به او «نه» بگویم، از من دلخور شود و رابطه‌مان خراب شود؛ چطور این تعادل را حفظ کنم؟', short: 'خیر، قانون‌گذاری آرام و محترمانه رابطه‌تان را خراب نمی‌کند. کافی است قانون‌ها ساده و کم باشند و با لحن مهربان ولی جدی به او گفته شوند.', full: 'هر وقت قانونی می‌گذارید (مثلاً روی مبل نپریدن)، با یک جمله خیلی ساده دلیلش را هم بگویید (مثل «ممکن است بیفتی و دردت بگیرد») و بعد از «نه» گفتن هم با او مهربان بمانید. این کار باعث می‌شود کودک هم بداند همچنان دوستش دارید و هم کم‌کم خودش دلیل درست و غلط بودن کارها را بفهمد، نه اینکه فقط از روی ترس گوش بدهد.' },
+      { id: 3, axis: 1, kw: 'لوس‌بازی و خامی', goal: 'تقویت حریت', q: 'هر وقت فرزندم سر خواسته‌هایش گریه و بهانه‌گیری می‌کند، دلم نمی‌آید با او برخورد کنم یا محرومیت بگذارم و سریع کوتاه می‌آیم؛ آیا همین برخورد نکردن باعث لوس شدنش می‌شود؟', short: 'بله، این کوتاه آمدن‌ها باعث لوس شدنش می‌شود. وقتی بعد از هر گریه و اصرار، از قانون خانه کوتاه می‌آیید، بچه یاد می‌گیرد با گریه کردن می‌تواند جلوی شما را بگیرد و به هرچه می‌خواهد برسد.', full: 'دفعه بعد که قرار و قانون خانه را از قبل به او گفته‌اید، با مهربانی اما محکم پای حرفتان بمانید و در برابر گریه کوتاه نیایید. بعد از اینکه کمی آرام شد، اگر سنش به اندازه‌ای هست که می‌تواند فکر کند، کمکش کنید با هم یک راه‌حل ساده پیدا کنید (مثلاً پول‌هایش را جمع کند یا خرید را به وقت دیگری بگذارید)؛ و اگر خیلی کوچک است، فقط آرام بغلش کنید و حواسش را به کار دیگری ببرید.' },
+      { id: 4, axis: 1, kw: 'لوس‌بازی و خامی', goal: 'تقویت تفکر', q: 'ما تا حالا هیچ‌وقت فرزندمان را تنبیه نکرده‌ایم و همیشه هر کاری کرده با او راه آمده‌ایم؛ حالا تا کمی با او مخالفت می‌شود به‌هم می‌ریزد و حرف‌شنوی ندارد. آیا باید تنبیه را شروع کنیم؟', short: 'بله، نیاز به گذاشتن قانون و محدودیت‌های ساده دارید، اما نه با دعوا و سخت‌گیری ناگهانی. چون تا حالا هیچ برخوردی با کارهای اشتباهش نشده، «نه» شنیدن را تمرین نکرده و کم‌طاقت و لوس بار آمده است.', full: 'برای شروع، دو یا سه قانون خیلی مهم را در وقت آرام به او بگویید و دقیقاً روشن کنید اگر رعایت نکند چه محدودیت کوتاهی دارد (مثلاً کمی از وقت بازی‌اش کم می‌شود)؛ بعد آرام و بدون عصبانیت پای حرفتان بمانید. وقتی کودک ببیند در خانه قانون واقعی وجود دارد، کم‌کم پخته‌تر می‌شود و پیش از هر کاری به نتیجه‌اش فکر می‌کند.', link: { label: 'تمرین ۲: نقشه حساب عاطفی', tab: 'exercises', target: 'ex2' } },
+      { id: 5, axis: 1, kw: 'بی‌مسئولیتی', goal: 'تقویت شخصیت', q: 'بارها قانون جمع کردن وسایل را به فرزندم گفته‌ام، اما باز هم بی‌توجهی می‌کند و همه‌چیز را وسط خانه رها می‌کند؛ آیا اینجا حق دارم تنبیهش کنم؟', short: 'بله؛ چون قانون را از قبل به او گفته‌اید و باز هم کوتاهی می‌کند، می‌توانید از یک محدودیت ساده استفاده کنید. برای مثال با آرامش بگویید تا وسایلش را جمع نکند، سراغ بازی یا کارتون بعدی نمی‌رود.', full: 'مهم این است که نه دعوا کنید و نه خودتان سریع به جایش وسایل را جمع کنید؛ چون تا وقتی کارش را شما انجام دهید، مسئولیت کارش را قبول نمی‌کند. اگر سنش کم است، فقط در روزهای اول بخشی از کار را کنار هم انجام دهید ولی سهم خودش را به خودش بسپارید.' },
+      { id: 6, axis: 1, kw: 'بی‌مسئولیتی', goal: 'تقویت حریت و شخصیت', q: 'فرزندم هر وقت کاری را خراب می‌کند یا وظیفه خودش را انجام نمی‌دهد، هیچ اهمیتی نمی‌دهد و می‌گوید «خودتان درستش کنید»؛ برای این بی‌مسئولیتی چه تنبیهی مناسب است؟', short: 'بهترین برخورد در این حالت، خواستن جدی برای جبران اشتباه و در صورت ادامه بی‌توجهی، یک محرومیت مشخص از بازی یا تفریح مورد علاقه‌اش است؛ البته به شرطی که از قبل بداند این کار وظیفه خودش بوده است.', full: 'نه کوتاه بیایید و نه خودتان سریع خرابکاری‌اش را جمع کنید؛ جدی و محکم پای این قانون بایستید که هر کس کاری را خراب کند یا سهم خودش را انجام ندهد، باید خودش آن را درست کند. اگر کار از توان سنش بیشتر است، بخش ساده آن را به خودش بسپارید.', link: { label: 'داستان ۳: ماجرای پژمان', tab: 'stories', target: 'story3' } },
+      { id: 7, axis: 2, kw: 'منع تنبیه بدنی', goal: 'تقویت شخصیت', q: 'اگر تنبیه بدنی خیلی کم و فقط برای اشتباه‌های خیلی بزرگ انجام شود، باز هم آسیب می‌زند؟', short: 'بله، حتی تنبیه بدنیِ کم هم به روحیه کودک آسیب می‌زند و رابطه‌تان را خراب می‌کند. برای اشتباه‌های بزرگ هم روش‌های بدون زدن (مثل محرومیت مشخص، جبران اشتباه یا نشان دادن اوج ناراحتی بدون دست بلند کردن) خیلی بهتر و ماندگارتر جواب می‌دهند.', full: 'وقتی بچه کتک می‌خورد، شاید همان لحظه از ترس ساکت شود، اما در دلش احساس خواری و ناتوانی می‌کند و خودباوری‌اش می‌شکند؛ بچه‌ای که در خانه با ترس و زور بزرگ شود، فردا بیرون از خانه هم جلوی فشار دوست‌های ناباب راحت تسلیم می‌شود.', link: { label: 'داستان ۲: ماجرای ارشیا', tab: 'stories', target: 'story2' } },
+      { id: 8, axis: 2, kw: 'منع تنبیه بدنی', goal: '', q: 'کودک دو یا سه ساله‌ام هنوز توضیح و حرف منطقی را نمی‌فهمد؛ وقتی دست به پریز برق یا وسایل خطرناک می‌زند، یک ضربه آرام روی دستش تنها راه یادگیری نیست؟', short: 'خیر، زدن روی دست راه‌حل درستی نیست؛ چون بچه دو یا سه‌ساله دلیلش را نمی‌فهمد و فقط می‌ترسد یا بیشتر کنجکاو می‌شود. در این سن باید وسایل خطرناک را از دسترسش دور کنید، جدی دستش را بگیرید و حواسش را به چیز دیگری ببرید.', full: 'نگرانی شما برای سلامت فرزندتان کاملاً طبیعی است، اما بچه در این سن با درد و زدن یاد نمی‌گیرد؛ با تکرار و دیدن جدیت شما یاد می‌گیرد. هر بار سراغ پریز رفت، بدون زدن اما با چهره و لحن جدی دستش را بگیرید، بگویید «خطرناکه، دستت می‌سوزه» و فوری اسباب‌بازی دیگری به دستش بدهید.' },
+      { id: 9, axis: 2, kw: 'علت گرایش به برخورد خشن', goal: '', q: 'من در حالت عادی اصلاً اهل خشونت نیستم، اما گاهی وسط کارهای خانه ناگهان سر فرزندم داد می‌زنم یا دستم بلند می‌شود؛ چرا این اتفاق می‌افتد؟', short: 'علت اصلی این واکنش‌های ناگهانی، خستگی و فشار کارهای خودتان و کم شدن حوصله‌تان است، نه اینکه حتماً خطای بچه خیلی بزرگ بوده باشد. در آن لحظه خستگی شما با اشتباه کودک قاطی می‌شود و عصبانیت کنترلتان را دست می‌گیرد.', full: 'وقتی خسته‌اید و یک‌دفعه سر بچه داد می‌زنید، هم برخوردتان خیلی بیشتر از اندازه خطایش می‌شود و هم بعدش عذاب وجدان می‌گیرید. هر وقت دیدید حوصله‌تان ته کشیده، همان لحظه هیچ برخوردی نکنید؛ دو دقیقه از کنارش بروید، لیوانی آب بخورید و بگویید: «الان خیلی عصبانی‌ام، چند دقیقه دیگر درباره این کار حرف می‌زنیم.»', link: { label: 'تمرین ۱: بازنگری هفتگی', tab: 'exercises', target: 'ex1' } },
+      { id: 10, axis: 2, kw: 'علت گرایش به برخورد خشن', goal: 'تقویت شخصیت', q: 'در خانه معمولاً بد برخورد نمی‌کنم، اما وقتی در مهمانی فرزندم شلوغی می‌کند، تنبیهش می‌کنم؛ علتش چیست و چه کنم؟', short: 'علتش خجالت و ترس از قضاوت دیگران است. قبل از مهمانی تمهیداتی بیندیشید؛ در خود مهمانی خطاهای کوچک را به روی خودتان نیاورید و اگر کارش جدی بود، او را به گوشه خلوتی ببرید و کوتاه تذکر دهید یا رسیدگی را بگذارید برای خانه.', full: 'بهتر است قبل از رفتن به مهمانی دو یا سه قانون ساده را با هم مرور کنید و یک رمز محرمانه (مثل فشار دادن آرام دستش یا یک نگاه مشخص) بین خودتان بگذارید تا در جمع بدون آبروریزی متوجه شود.' },
+      { id: 11, axis: 2, kw: 'درماندگی تربیتی و باور به کارآمدی کتک', goal: '', q: 'هرچه عادی با بچه‌ام حرف می‌زنم گوش نمی‌دهد؛ تا داد نزنم یا یک ضربه نزنم اصلاً دست از کارش برنمی‌دارد! چرا؟', short: 'علتش نداشتن رابطه صمیمی به همراه تکرار تنبیه‌هاست. وقتی رفاقت و محبت روزمره در خانه کم باشد، بچه از ناراحت شدن شما نگرانی ندارد؛ و از طرفی چون داد زدن و تنبیه زیاد تکرار شده، برایش عادی و بی‌اثر شده است.', full: 'برای شکستن این چرخه، باید مدتی تنبیه‌های تکراری را کنار بگذارید و وقت مشخصی برای بازی و صمیمیت بگذارید تا دوباره ناراحتی شما برایش مهم شود. در خطاهای جدی هم به جای کتک، یک محرومیت روشن و قابل اجرا بگذارید.', link: { label: 'تمرین ۲: نقشه حساب عاطفی', tab: 'exercises', target: 'ex2' } },
+      { id: 12, axis: 2, kw: 'درماندگی تربیتی و باور به کارآمدی کتک', goal: '', q: 'چند روز سعی کردم بدون تنبیه بدنی برخورد کنم اما هیچ نتیجه‌ای ندیدم و اوضاع بدتر شد؛ آیا این نشان نمی‌دهد بعضی بچه‌ها فقط زبان زور می‌فهمند؟', short: 'اصلاً این‌طور نیست؛ وقتی کودکی مدت‌ها به فریاد یا برخورد تند عادت کرده باشد، در روزهای اول تغییر روش ممکن است شما را امتحان کند تا ببیند آیا قانون‌های جدید شما جدی هستند یا نه. روش‌های سالم کمی زمان و ثبات می‌خواهند، اما اثرشان ماندگار است.', full: 'اگر پای همان قانون‌های جدید و پیامدهایش محکم بایستید و کوتاه نیایید، بچه کم‌کم می‌فهمد که دیگر از دعوا و زدن خبری نیست ولی قانون همچنان سر جایش است. آن‌وقت دست از امتحان کردن شما برمی‌دارد.' },
+      { id: 13, axis: 2, kw: 'انگاره ذهنی و سیر تربیتی والد', goal: '', q: 'خود ما در کودکی کتک خوردیم و با سخت‌گیری بزرگ شدیم و مشکلی هم نداریم؛ پس چرا می‌گویید تنبیه بدنی بد است؟', short: 'طبیعی است وقتی خودمان این‌طور بزرگ شده‌ایم، تنبیه بدنی برایمان عادی باشد. اما بسیاری از ما «با وجودِ» آن سخت‌گیری‌ها رشد کردیم، نه «به خاطرِ» آن‌ها؛ چه بسا اگر از تنبیه به شکل صحیح استفاده می‌شد، رشد بیشتری هم می‌کردیم.', full: 'هنر پدر و مادر این است که دلسوزی، نظم و مسئولیت‌پذیری گذشته را نگه دارند و بخش آسیب‌زای آن یعنی خشونت و تحقیر را کنار بگذارند.' },
+      { id: 14, axis: 2, kw: 'انگاره ذهنی و سیر تربیتی والد', goal: '', q: 'در حالت عادی کاملاً با زدن مخالفم، اما لحظه‌ای که عصبانی می‌شوم ناخودآگاه دقیقاً همان جملات و برخوردهای تند پدر و مادرم را تکرار می‌کنم؛ چرا؟', short: 'بخش بزرگی از واکنش‌های ما در لحظه خشم خودکار هستند و از همان الگویی می‌آیند که سال‌ها در کودکی دیده‌ایم. آگاهی شما نیمی از راه تغییر است؛ با تمرین مکث کوتاه در لحظه خشم می‌توانید این واکنش خودکار را متوقف کنید.', full: 'پیش از موقعیت‌های پرتنش همیشگی خانه یک جمله مشخص و قاطع آماده کنید تا در لحظه واقعی غافلگیر نشوید. هر وقت خشم غلبه کرد، دو دقیقه از اتاق بیرون بروید.', link: { label: 'تمرین ۱: بازنگری هفتگی', tab: 'exercises', target: 'ex1' } },
+      { id: 15, axis: 2, kw: 'انتقال نسلی خشونت', goal: 'تقویت حریت', q: 'اگر من همان شیوه سخت‌گیرانه و تنبیه بدنی دوران کودکی خودم را با فرزندم تکرار کنم، در آینده چه اثری روی زندگی خودش می‌گذارد؟', short: 'تنبیه بدنی باعث انباشت فشار و عقده‌های روانی در کودک می‌شود و در عمل به او یاد می‌دهد راه‌حل عصبانیت، پرخاشگری است. آثار آن در روابط اجتماعی و حتی زندگی مشترک بزرگسالی‌اش هم دیده می‌شود.', full: 'وقتی شما برخورد محترمانه و روش‌های غیرفیزیکی را انتخاب می‌کنید، دیگر این چرخه خشونت به نسل بعدی منتقل نمی‌شود و فرزندتان برتری روش تربیتی شما را می‌بیند.' },
+      { id: 16, axis: 2, kw: 'عادی‌انگاری و توجیهات تنبیه بدنی', goal: '', q: 'یک ضربه سبک یا تنبیه بدنی خفیف که بچه‌ام هم با آن کنار آمده و چندان برایش سخت نیست، مگر چه اشکالی دارد؟', short: 'این که فرزندتان با زدن کنار آمده، نشانه بی‌ضرر بودن آن نیست؛ بلکه نشانه عادی شدن و بی‌اثر شدن تنبیه است. زدن حتی اگر سبک باشد، به کودک یاد می‌دهد راه‌حل ناراحتی، پرخاشگری است.', full: 'وقتی تنبیه بدنی عادی می‌شود، دیگر جلوی اشتباه را نمی‌گیرد و والدین ناخواسته مجبور می‌شوند شدت برخورد را بیشتر کنند. به جای زدن، ابتدا رفتار کودک را ریشه‌یابی کنید و از روش‌های غیرفیزیکی بهره ببرید.' },
+      { id: 17, axis: 2, kw: 'عادی‌انگاری و توجیهات تنبیه بدنی', goal: 'تقویت شخصیت', q: 'گاهی به خودم می‌گویم «من که از روی دشمنی نمی‌زنم، برای خیر و صلاح خودش می‌زنم تا مؤدب شود»؛ آیا اگر با نیت خیر و هدایت هم بزنیم باز مشکل دارد؟', short: 'بله، باز هم مشکل دارد؛ نیت خیر به‌تنهایی کافی نیست و روش اشتباه را درست نمی‌کند. تنبیه بدنی حتی با بهترین نیت، نتیجه برعکس می‌دهد و به روحیه و رابطه شما آسیب می‌زند.', full: 'وقتی با نیت دلسوزی از تنبیه بدنی استفاده می‌کنیم، بچه نیت قلبی ما را نمی‌بیند؛ بلکه احساس تحقیر، ترس یا ظلم می‌کند و ممکن است لجبازتر یا از اصل آن کار خوب بیزار شود.', link: { label: 'داستان ۴: بذر بیزاری', tab: 'stories', target: 'story4' } },
+      { id: 18, axis: 2, kw: 'عذاب وجدان پس از تنبیه بدنی', goal: 'تقویت حریت', q: 'امروز کنترلم را از دست دادم و فرزندم را زدم؛ حالا خیلی عذاب وجدان دارم و برای جبران می‌خواهم هرچه خواست برایش بخرم. این کار درست است؟', short: 'خیر، باج دادن و خریدن هدیه به خاطر عذاب وجدان کار درستی نیست. این کار بچه را گیج می‌کند و جایگاه تربیتی شما را ضعیف می‌سازد؛ کوتاه و محترمانه بابت زدن عذرخواهی کنید، اما اصلِ نادرست بودن رفتارش را فراموش نکنید.', full: 'صادقانه کنارش بنشینید و بگویید: «از اینکه کنترلم را از دست دادم و تو را زدم متأسفم، این کار من اشتباه بود؛ اما آن رفتار تو نادرست بود و باید ببینیم چطور درستش کنیم.»', link: { label: 'تمرین ۱: بازنگری هفتگی', tab: 'exercises', target: 'ex1' } },
+      { id: 19, axis: 2, kw: 'پشیمانی والد', goal: '', q: 'هر وقت وسط عصبانیت برای فرزندم تنبیهی تعیین می‌کنم، کمی بعد که خشمم می‌خوابد پشیمان می‌شوم و تنبیه را لغو می‌کنم؛ این کار چه اشکالی دارد؟', short: 'این کار باعث می‌شود کودک شما را جدی نگیرد و جایگاه تربیتی‌تان ضعیف شود؛ چون می‌فهمد حرف‌هایتان در عصبانیت واقعی نیست. راه‌حل این است که اصلاً در لحظه عصبانیت تنبیهی تعیین نکنید.', full: 'وقتی در اوج عصبانیت تصمیم می‌گیرید، برخوردتان معمولاً خیلی سنگین‌تر از اندازه اشتباه بچه می‌شود و به همین دلیل بعداً مجبور به لغو آن می‌شوید. چند دقیقه مکث کنید و بعد پیامد کوتاه و به‌اندازه انتخاب نمایید.' },
+      { id: 20, axis: 2, kw: 'نوسان رفتاری والد', goal: 'تقویت تفکر', q: 'روزهایی که حوصله دارم همان اشتباه فرزندم را نادیده می‌گیرم یا می‌خندم، اما روزهایی که خسته‌ام سر همان کار خیلی سخت تنبیهش می‌کنم؛ این نوسان چه اثری روی او دارد؟', short: 'این نوسان، کودک را به‌شدت گیج می‌کند و باعث می‌شود اصلاً نفهمد آن کار بالاخره درست است یا غلط. در نتیجه به جای یاد گرفتن قانون، فقط به اخم و لبخند آن لحظه شما نگاه می‌کند و اگر تنبیه شود آن را ظلم می‌بیند.', full: 'برای حل این مشکل، تعداد قوانین خانه را کمتر اما مشخص و ثابت نگه دارید تا برخوردتان همیشه متناسب با همان خطا باشد، نه متناسب با حال‌وهوای آن روز شما.' }
+    ];
+
+    /* =========================================================================
+       مدیریت وضعیت و LocalStorage
+    ========================================================================= */
+    const STORAGE_KEY = 'scientific_tarbiat_v2';
+    let appState = {
+      completed: [],
+      storyNotes: {},
+      weeklyReview: { good: '', improve: '' },
+      emotionalMap: {
+        cat1: ['قصه قبل خواب', 'گفت‌وگو و بازی دونفره'],
+        cat2: ['پارک رفتن', 'نقاشی و کاردستی'],
+        cat3: ['انتخاب غذای جمعه', 'تحسین در جمع خانواده']
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) appState = { ...appState, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    }
+
+    function toFa(num) {
+      return String(num).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      t.classList.add('opacity-100');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.remove('opacity-100');
+        t.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    /* =========================================================================
+       نمای صفحه اصلی، پنل تحلیلی و مسیر ۰۱ تا ۰۸
+    ========================================================================= */
+    let focusedChapterId = 1;
+
+    function getNextChapterId() {
+      for (let i = 1; i <= 8; i++) {
+        if (!appState.completed.includes(i)) return i;
+      }
+      return 8;
+    }
+
+    function updatePanel(id) {
+      focusedChapterId = id;
+      const meta = CHAPTERS_META.find(c => c.id === id);
+      const isDone = appState.completed.includes(id);
+      const isNext = id === getNextChapterId() && appState.completed.length < 8;
+
+      document.getElementById('panel-badge').textContent = `فصل ${meta.num} • ${meta.partName}`;
+      document.getElementById('panel-title').textContent = meta.title;
+      document.getElementById('panel-desc').textContent = meta.desc;
+      document.getElementById('panel-status').textContent = isDone ? 'مطالعه شده ✓' : (isNext ? 'پیشنهاد ادامه مسیر' : 'آماده مطالعه');
+    }
+
+    function updateMonolithUI() {
+      const count = appState.completed.length;
+      const nextId = getNextChapterId();
+
+      document.getElementById('progress-text').textContent = `${toFa(count)} از ۸ فصل`;
+      document.getElementById('progress-bar-fill').style.width = `${(count / 8) * 100}%`;
+
+      document.querySelectorAll('.prism-part').forEach(part => {
+        const id = Number(part.dataset.chapter);
+        part.classList.toggle('completed', appState.completed.includes(id));
+        part.classList.toggle('next-target', id === nextId && count < 8);
+      });
+
+      // نشانگرهای ۰۱ تا ۰۸ روی خط مسیر
+      const nodesGroup = document.getElementById('monolith-nodes');
+      nodesGroup.innerHTML = CHAPTERS_META.map(c => {
+        const isDone = appState.completed.includes(c.id);
+        const isNext = c.id === nextId && count < 8;
+        const fill = isDone ? '#0F5E63' : (isNext ? '#B08943' : '#FFFFFF');
+        const textFill = (isDone || isNext) ? '#FFFFFF' : '#132030';
+        const stroke = isDone ? '#0F5E63' : '#B08943';
+        return `
+          <g class="cursor-pointer" onclick="triggerChapter(${c.id})" onmouseenter="updatePanel(${c.id})">
+            ${isNext ? `<circle class="node-pulse" cx="${c.nodeX}" cy="${c.nodeY}" r="18" fill="none" stroke="#B08943" stroke-width="2"/>` : ''}
+            <circle cx="${c.nodeX}" cy="${c.nodeY}" r="15" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+            <text x="${c.nodeX}" y="${c.nodeY + 4.5}" text-anchor="middle" fill="${textFill}" font-size="11.5" font-weight="800">${c.num}</text>
+          </g>
+        `;
+      }).join('');
+
+      // نقشه کوچک مسیر در پنل کناری
+      document.getElementById('mini-roadmap').innerHTML = CHAPTERS_META.map(c => {
+        const isDone = appState.completed.includes(c.id);
+        const isNext = c.id === nextId && count < 8;
+        const cls = isDone
+          ? 'bg-[#0F5E63] text-white border-[#0F5E63]'
+          : (isNext ? 'bg-[#B08943]/15 text-[#132030] border-[#B08943]' : 'bg-[#F6F5F0] text-[#475569] border-[#E2E0D8]');
+        return `<button onclick="triggerChapter(${c.id})" onmouseenter="updatePanel(${c.id})" class="border rounded-xl py-2 text-xs font-extrabold transition hover:border-[#0F5E63] cursor-pointer ${cls}">${c.num}</button>`;
+      }).join('');
+
+      updatePanel(nextId);
+    }
+
+    /* =========================================================================
+       انیمیشن زوم دقیقاً 1000ms به داخل بخش انتخاب‌شده سازه
+    ========================================================================= */
+    let isTransitioning = false;
+    let pauseTimerInterval = null;
+
+    function triggerChapter(id) {
+      const part = document.querySelector(`.prism-part[data-chapter="${id}"]`);
+      openChapter(id, part);
+    }
+
+    function openChapterFromPanel() {
+      triggerChapter(focusedChapterId);
+    }
+
+    function openChapter(id, targetEl, deepLink = null) {
+      if (isTransitioning) return;
+      isTransitioning = true;
+
+      if (!appState.completed.includes(id)) {
+        appState.completed.push(id);
+        saveState();
+      }
+
+      const stage = document.getElementById('monolith-stage');
+      const homeView = document.getElementById('home-view');
+      const chapterView = document.getElementById('chapter-view');
+
+      if (targetEl && !homeView.classList.contains('hidden')) {
+        const stageRect = stage.getBoundingClientRect();
+        const partRect = targetEl.getBoundingClientRect();
+        const ox = ((partRect.left + partRect.width / 2 - stageRect.left) / stageRect.width) * 100;
+        const oy = ((partRect.top + partRect.height / 2 - stageRect.top) / stageRect.height) * 100;
+        stage.style.transformOrigin = `${ox}% ${oy}%`;
+      } else {
+        stage.style.transformOrigin = '50% 50%';
+      }
+
+      stage.classList.add('zooming-in');
+      renderChapter(id, deepLink);
+
+      setTimeout(() => {
+        homeView.classList.add('hidden');
+        chapterView.classList.remove('hidden');
+        chapterView.classList.add('entering');
+        chapterView.scrollTop = 0;
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            chapterView.classList.remove('entering');
+            chapterView.classList.add('active');
+            isTransitioning = false;
+
+            if (deepLink && deepLink.target) {
+              setTimeout(() => {
+                const el = document.getElementById(deepLink.target);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }, 200);
+            }
+          });
+        });
+      }, 1000);
+    }
+
+    function closeChapter() {
+      if (isTransitioning) return;
+      isTransitioning = true;
+      clearInterval(pauseTimerInterval);
+
+      const stage = document.getElementById('monolith-stage');
+      const homeView = document.getElementById('home-view');
+      const chapterView = document.getElementById('chapter-view');
+
+      chapterView.classList.remove('active');
+      chapterView.classList.add('entering');
+
+      setTimeout(() => {
+        chapterView.classList.add('hidden');
+        homeView.classList.remove('hidden');
+        updateMonolithUI();
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            stage.classList.remove('zooming-in');
+            setTimeout(() => { isTransitioning = false; }, 900);
+          });
+        });
+      }, 300);
+    }
+
+    function jumpToChapter6(tab, targetId) {
+      renderChapter(6, { tab, target: targetId });
+      document.getElementById('chapter-view').scrollTop = 0;
+      setTimeout(() => {
+        const el = document.getElementById(targetId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
+    }
+
+    function jumpFromKeyword(chapterId) {
+      renderChapter(chapterId);
+      document.getElementById('chapter-view').scrollTop = 0;
+    }
+
+    /* =========================================================================
+       دکمه بازگشت صرفاً آیکونی در پایان هر فصل (بدون هیچ متن)
+    ========================================================================= */
+    function renderBottomReturnIcon(darkMode = false) {
+      const cls = darkMode
+        ? 'bg-[#B08943] hover:bg-[#C9A35C] text-[#132030] shadow-xl'
+        : 'bg-[#132030] hover:bg-[#0F5E63] text-[#F6F5F0] shadow-xl';
+      return `
+        <div class="mt-14 mb-10 flex justify-center">
+          <button onclick="closeChapter()" aria-label="بازگشت به نمای کلی سازه" class="icon-return-btn ${cls} cursor-pointer">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+            </svg>
+          </button>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       تصاویر مفهومی-علمی اختصاصی (Editorial Scientific SVG) برای هر ۸ فصل
+    ========================================================================= */
+    function getScientificIllustration(id) {
+      const map = {
+        1: `<svg viewBox="0 0 420 140" class="w-full max-w-md mx-auto h-auto">
+              <rect width="420" height="140" rx="16" fill="#132030"/>
+              <line x1="70" y1="70" x2="350" y2="70" stroke="#B08943" stroke-width="1.5"/>
+              <polygon points="210,24 252,96 168,96" fill="none" stroke="#F6F5F0" stroke-width="1.8"/>
+              <circle cx="210" cy="70" r="14" fill="#0F5E63" stroke="#B08943" stroke-width="1.5"/>
+              <circle cx="115" cy="70" r="10" fill="none" stroke="#B08943" stroke-width="1.5"/>
+              <circle cx="305" cy="70" r="10" fill="none" stroke="#B08943" stroke-width="1.5"/>
+            </svg>`,
+        2: `<svg viewBox="0 0 420 140" class="w-full max-w-md mx-auto h-auto">
+              <rect width="420" height="140" rx="16" fill="#0F5E63"/>
+              <circle cx="130" cy="70" r="28" fill="none" stroke="#F6F5F0" stroke-width="1.6"/>
+              <circle cx="210" cy="70" r="28" fill="none" stroke="#B08943" stroke-width="2"/>
+              <circle cx="290" cy="70" r="28" fill="none" stroke="#F6F5F0" stroke-width="1.6"/>
+              <line x1="60" y1="70" x2="360" y2="70" stroke="#F6F5F0" stroke-opacity="0.35" stroke-dasharray="4 4"/>
+            </svg>`,
+        3: `<svg viewBox="0 0 420 140" class="w-full max-w-md mx-auto h-auto">
+              <rect width="420" height="140" rx="16" fill="#132030"/>
+              <rect x="65" y="34" width="76" height="72" rx="10" fill="none" stroke="#0F5E63" stroke-width="2"/>
+              <rect x="172" y="34" width="76" height="72" rx="10" fill="none" stroke="#B08943" stroke-width="2"/>
+              <rect x="279" y="34" width="76" height="72" rx="10" fill="none" stroke="#0F5E63" stroke-width="2"/>
+              <circle cx="210" cy="70" r="14" fill="#B08943"/>
+            </svg>`,
+        4: `<svg viewBox="0 0 420 140" class="w-full max-w-md mx-auto h-auto">
+              <rect width="420" height="140" rx="16" fill="#1B161B"/>
+              <polygon points="210,20 264,46 254,104 210,126 166,104 156,46" fill="#8E2A36" stroke="#B08943" stroke-width="1.8"/>
+              <line x1="210" y1="50" x2="210" y2="78" stroke="#F6F5F0" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="210" cy="92" r="2.8" fill="#F6F5F0"/>
+            </svg>`,
+        5: `<svg viewBox="0 0 420 140" class="w-full max-w-md mx-auto h-auto">
+              <rect width="420" height="140" rx="16" fill="#132030"/>
+              <path d="M55 104 Q210 22 365 104" fill="none" stroke="#B08943" stroke-width="2.5"/>
+              <line x1="55" y1="104" x2="365" y2="104" stroke="#0F5E63" stroke-width="2"/>
+              <circle cx="210" cy="63" r="14" fill="#0F5E63" stroke="#F6F5F0" stroke-width="1.8"/>
+            </svg>`,
+        6: `<svg viewBox="0 0 420 140" class="w-full max-w-md mx-auto h-auto">
+              <rect width="420" height="140" rx="16" fill="#132030"/>
+              <rect x="95" y="28" width="110" height="84" rx="8" fill="#F6F5F0"/>
+              <rect x="215" y="28" width="110" height="84" rx="8" fill="#FFFFFF"/>
+              <line x1="115" y1="52" x2="185" y2="52" stroke="#0F5E63" stroke-width="2.5"/>
+              <line x1="115" y1="70" x2="175" y2="70" stroke="#B08943" stroke-width="2"/>
+              <line x1="235" y1="52" x2="305" y2="52" stroke="#132030" stroke-width="2.5"/>
+              <line x1="235" y1="70" x2="290" y2="70" stroke="#475569" stroke-width="2"/>
+            </svg>`,
+        7: `<svg viewBox="0 0 420 140" class="w-full max-w-md mx-auto h-auto">
+              <rect width="420" height="140" rx="16" fill="#132030"/>
+              <circle cx="210" cy="70" r="46" fill="none" stroke="#B08943" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <circle cx="210" cy="70" r="24" fill="none" stroke="#0F5E63" stroke-width="2"/>
+              <circle cx="210" cy="70" r="6" fill="#B08943"/>
+              <circle cx="164" cy="70" r="5" fill="#F6F5F0"/>
+              <circle cx="256" cy="70" r="5" fill="#F6F5F0"/>
+            </svg>`,
+        8: `<svg viewBox="0 0 420 140" class="w-full max-w-md mx-auto h-auto">
+              <rect width="420" height="140" rx="16" fill="#132030"/>
+              <path d="M135 112 A75 75 0 0 1 285 112" fill="none" stroke="#B08943" stroke-width="2.2"/>
+              <line x1="210" y1="37" x2="210" y2="112" stroke="#0F5E63" stroke-width="1.8"/>
+              <circle cx="210" cy="76" r="14" fill="#0F5E63" stroke="#F6F5F0" stroke-width="1.5"/>
+            </svg>`
+      };
+      return map[id] || '';
+    }
+
+    /* =========================================================================
+       رندر فصل‌های ۱ تا ۸
+    ========================================================================= */
+    function renderChapter(id, deepLink = null) {
+      const container = document.getElementById('chapter-content');
+      if (id === 1) container.innerHTML = renderCh1();
+      else if (id === 2) container.innerHTML = renderCh2();
+      else if (id === 3) container.innerHTML = renderCh3();
+      else if (id === 4) container.innerHTML = renderCh4();
+      else if (id === 5) container.innerHTML = renderCh5();
+      else if (id === 6) container.innerHTML = renderCh6(deepLink);
+      else if (id === 7) container.innerHTML = renderCh7();
+      else if (id === 8) container.innerHTML = renderCh8();
+    }
+
+    /* ---------------- فصل ۱ ---------------- */
+    function renderCh1() {
+      return `
+        <div class="max-w-4xl mx-auto py-10 px-4 sm:px-6">
+          <header class="text-center mb-8">
+            <span class="inline-block text-xs font-extrabold text-[#0F5E63] bg-[#0F5E63]/10 px-4 py-1.5 rounded-full mb-3">فصل ۰۱ • شالوده و زیربنای سازه</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#132030] mb-5">تنبیه چیست و چه جایگاهی در تربیت دارد؟</h2>
+            ${getScientificIllustration(1)}
+          </header>
+
+          <!-- ۱.۱ تعریف و تب‌های ۳ هدف تربیت -->
+          <section class="academic-card rounded-2xl p-6 sm:p-8 mb-6">
+            <h3 class="text-lg font-extrabold text-[#132030] mb-3">۱.۱. تعریف علمی و کارکرد تنبیه</h3>
+            <p class="text-sm sm:text-base text-[#475569] leading-8 mb-6">
+              تنبیه یعنی استفاده کنترل‌شده از احساس نگرانی و ترس (نگرانی از ناراحت شدن والدین، از دست دادن یک امتیاز دوست‌داشتنی یا تحمل یک محرومیت)، تا کودک از تکرار یک کار یا رفتار نادرست دست بردارد و این برخورد باعث راه‌انداختن استعدادهای ویژه کودک برای رشد شود.
+            </p>
+            <div class="flex flex-wrap gap-2 mb-4">
+              <button onclick="switchCh1Goal('g1', this)" class="ch1-goal-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#132030] text-white cursor-pointer">شخصیت (هویت مستقل)</button>
+              <button onclick="switchCh1Goal('g2', this)" class="ch1-goal-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#F6F5F0] text-[#132030] border border-[#E2E0D8] cursor-pointer">حریت (آزادمنشی)</button>
+              <button onclick="switchCh1Goal('g3', this)" class="ch1-goal-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#F6F5F0] text-[#132030] border border-[#E2E0D8] cursor-pointer">تفکر (تحلیل درست)</button>
+            </div>
+            <div id="ch1-goal-panel" class="bg-[#F6F5F0] border border-[#E2E0D8] rounded-xl p-4 text-sm text-[#132030] leading-7">
+              <strong>شخصیت (هویت مستقل و اعتمادبه‌نفس):</strong> کودک کم‌کم خودش را به عنوان یک انسان مستقل بشناسد، به توانایی‌هایش باور پیدا کند و برای خودش ارزش و احترام قائل باشد. برای مثال، تنها از ترس دعوای پدر و مادر دروغ نمی‌گوید؛ بلکه خودش حس می‌کند این کار با بزرگی و شأن او سازگار نیست.
+            </div>
+          </section>
+
+          <!-- ۱.۲ شبیه‌ساز حساب عاطفی -->
+          <section class="bg-[#132030] text-[#F6F5F0] rounded-2xl p-6 sm:p-8 mb-6 shadow-md">
+            <h3 class="text-lg font-extrabold text-[#B08943] mb-2">۱.۲. شبیه‌ساز تعاملی «حساب عاطفی» (اول محبت، بعد بازدارندگی)</h3>
+            <p class="text-xs sm:text-sm text-[#CBD5E1] leading-7 mb-5">میزان سرمایه محبت، بازی و وقت گذاشتن روزمره در خانه را تنظیم کنید:</p>
+            <input type="range" min="10" max="100" value="80" oninput="updateLoveSim(this.value)" class="w-full accent-[#B08943] cursor-pointer mb-4" />
+            <div id="love-sim-output" class="bg-white/5 border border-[#B08943]/35 rounded-xl p-4 text-sm leading-7">
+              <strong class="text-[#B08943] block mb-1">سرمایه عاطفی بالا (۸۰٪):</strong>
+              کودک دل‌بسته محبت و رفاقت شماست؛ بنابراین در روز خطا، یک نگاه جدی، سکوت کوتاه یا محرومیت ساده او را به فکر فرو می‌برد و بیشترین اثر تربیتی را دارد.
+            </div>
+          </section>
+
+          <!-- ۱.۳ مقایسه تهدید و تنبیه + ۶ ابزار پیش از تنبیه -->
+          <section class="academic-card rounded-2xl p-6 sm:p-8 mb-6">
+            <h3 class="text-lg font-extrabold text-[#132030] mb-4">۱.۳. تفاوت تهدید با تنبیه و ۶ ابزار پیش از تنبیه</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+              <div class="bg-[#F6F5F0] border border-[#E2E0D8] rounded-xl p-4">
+                <span class="text-xs font-extrabold text-[#B08943]">تهدید</span>
+                <p class="text-sm text-[#132030] mt-1">پیش از انجام کار اشتباه به کار می‌رود تا جلوی وقوع آن را بگیرد.</p>
+              </div>
+              <div class="bg-[#F6F5F0] border border-[#E2E0D8] rounded-xl p-4">
+                <span class="text-xs font-extrabold text-[#0F5E63]">تنبیه (آخرین پله)</span>
+                <p class="text-sm text-[#132030] mt-1">پس از انجام کار اشتباه و برای جلوگیری از تکرار آن است.</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 text-sm">
+              ${[
+                '۱. آموزش و شفاف‌سازی پیش از خطا',
+                '۲. الگوسازی (تقلید رفتار درست در عمل)',
+                '۳. تغافل (نادیده گرفتن هوشمندانه)',
+                '۴. گفت‌وگو و ریشه‌یابی (خستگی، حسادت، نیاز به توجه)',
+                '۵. تذکر آرام و یادآوری قانون در خلوت',
+                '۶. تشویق رفتار درست کودک'
+              ].map(t => `<div class="bg-[#F6F5F0] border border-[#E2E0D8] rounded-xl px-4 py-3 font-semibold text-[#132030]">${t}</div>`).join('')}
+            </div>
+            <p class="text-xs sm:text-sm bg-[#0F5E63]/10 text-[#0F5E63] font-bold rounded-xl p-3.5">اصل کلیدی: نسخه واحد وجود ندارد؛ اگر روشی روی روحیه فرزندتان جواب نداد، به جای بالا بردن فشار، مسیر و روش را عوض کنید.</p>
+          </section>
+
+          <!-- تسلط بر اعصاب + پروتکل مکث ۲ دقیقه‌ای -->
+          <section class="academic-card rounded-2xl p-6 sm:p-8">
+            <h3 class="text-lg font-extrabold text-[#132030] mb-3">تسلط بر اعصاب و پروتکل مکث ۲ دقیقه‌ای</h3>
+            <p class="text-sm text-[#475569] leading-7 mb-4">تصمیم در لحظه عصبانیت سه آسیب جدی دارد: <strong>۱) نامتناسب شدن برخورد</strong>، <strong>۲) آموزش ناخواسته پرخاشگری</strong> و <strong>۳) پشیمانی و بی‌اثر شدن اقتدار والد</strong>.</p>
+            <div class="bg-[#F6F5F0] border border-[#E2E0D8] rounded-2xl p-5 text-center">
+              <div id="pause-timer-display" class="text-3xl font-extrabold text-[#0F5E63] mb-2">۰۲:۰۰</div>
+              <p id="pause-guide-text" class="text-xs sm:text-sm text-[#475569] mb-4">گام ۱: مکث کوتاه کنید، نفسی عمیق بکشید و لیوانی آب بنوشید.</p>
+              <div class="flex justify-center gap-2 mb-4">
+                <button onclick="startPauseTimer()" class="bg-[#0F5E63] hover:bg-[#132030] text-white text-xs font-bold px-5 py-2.5 rounded-xl cursor-pointer transition">شروع پروتکل مکث ۲ دقیقه‌ای</button>
+                <button onclick="resetPauseTimer()" class="bg-white border border-[#E2E0D8] text-[#132030] text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">بازنشانی</button>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-[#132030]">«الان خیلی عصبانی‌ام؛ چند دقیقه دیگر که آرام شدم، درباره این کار حرف می‌زنیم.»</p>
+            </div>
+          </section>
+
+          ${renderBottomReturnIcon(false)}
+        </div>
+      `;
+    }
+
+    function switchCh1Goal(key, btn) {
+      document.querySelectorAll('.ch1-goal-btn').forEach(b => {
+        b.className = 'ch1-goal-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#F6F5F0] text-[#132030] border border-[#E2E0D8] cursor-pointer';
+      });
+      btn.className = 'ch1-goal-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#132030] text-white cursor-pointer';
+      const texts = {
+        g1: '<strong>شخصیت (هویت مستقل و اعتمادبه‌نفس):</strong> کودک کم‌کم خودش را به عنوان یک انسان مستقل بشناسد، به توانایی‌هایش باور پیدا کند و برای خودش ارزش و احترام قائل باشد. برای مثال، تنها از ترس دعوای پدر و مادر دروغ نمی‌گوید؛ بلکه خودش حس می‌کند این کار با بزرگی و شأن او سازگار نیست.',
+        g2: '<strong>حریت (آزادمنشی):</strong> اینکه کودک بتواند در برابر آنهایی که به درون او نفوذ کرده و خودی شده است (مانند یک عادت نادرست، غرور، لجاجت یا رفتار ناپسند) بایستد و آن‌ها را از وجود خود بیرون بریزد.',
+        g3: '<strong>تفکر (قدرت تشخیص و تحلیل درست):</strong> کودک یاد بگیرد چراییِ درست و غلط بودن کارها را بفهمد، به‌جای پیروی کورکورانه از هیجان لحظه‌ای یا همسالان، موقعیت را تحلیل کند، پیامدهای رفتارش را بسنجد و راه‌حل عاقلانه پیدا کند.'
+      };
+      document.getElementById('ch1-goal-panel').innerHTML = texts[key];
+    }
+
+    function updateLoveSim(val) {
+      const v = Number(val);
+      const out = document.getElementById('love-sim-output');
+      if (v >= 70) {
+        out.innerHTML = `<strong class="text-[#B08943] block mb-1">سرمایه عاطفی بالا (${toFa(v)}٪):</strong> کودک دل‌بسته محبت و رفاقت شماست؛ بنابراین در روز خطا، یک نگاه جدی، سکوت کوتاه یا محرومیت ساده او را به فکر فرو می‌برد و بیشترین اثر تربیتی را دارد.`;
+      } else if (v >= 40) {
+        out.innerHTML = `<strong class="text-[#FDE68A] block mb-1">سرمایه عاطفی متوسط (${toFa(v)}٪):</strong> به دلیل مشغله یا خستگی، صمیمیت روزمره کاهش یافته است. پیش از محدودیت‌های جدید، وقت بیشتری برای بازی و گفت‌وگو بگذارید.`;
+      } else {
+        out.innerHTML = `<strong class="text-[#FCA5A5] block mb-1">هشدار: حساب عاطفی خالی (${toFa(v)}٪):</strong> وقتی سرمایه محبت کم باشد، تذکر آرام اثر نمی‌کند و والد دچار درماندگی شده و پله‌پله به سمت فریاد و خشونت کشیده می‌شود؛ مشکل از «کم بودن شدت تنبیه» نیست، از «خالی بودن حساب محبت» است.`;
+      }
+    }
+
+    let pauseSeconds = 120;
+    function startPauseTimer() {
+      clearInterval(pauseTimerInterval);
+      pauseTimerInterval = setInterval(() => {
+        if (pauseSeconds <= 0) {
+          clearInterval(pauseTimerInterval);
+          document.getElementById('pause-guide-text').textContent = 'اکنون از خود بپرسید: کاری که می‌خواهم انجام دهم برای رشد فرزندم است یا آرام کردن خشم خودم؟';
+          return;
+        }
+        pauseSeconds--;
+        const m = String(Math.floor(pauseSeconds / 60)).padStart(2, '0');
+        const s = String(pauseSeconds % 60).padStart(2, '0');
+        document.getElementById('pause-timer-display').textContent = `${toFa(m)}:${toFa(s)}`;
+        if (pauseSeconds === 90) document.getElementById('pause-guide-text').textContent = 'گام ۲: دو دقیقه از اتاق بیرون بروید و تنفس آرام و عمیق را ادامه دهید.';
+        if (pauseSeconds === 45) document.getElementById('pause-guide-text').textContent = 'گام ۳: ضربان قلب آرام‌تر شد؛ اکنون می‌توانید منصفانه و به اندازه خطا تصمیم بگیرید.';
+      }, 1000);
+    }
+    function resetPauseTimer() {
+      clearInterval(pauseTimerInterval);
+      pauseSeconds = 120;
+      document.getElementById('pause-timer-display').textContent = '۰۲:۰۰';
+      document.getElementById('pause-guide-text').textContent = 'گام ۱: مکث کوتاه کنید، نفسی عمیق بکشید و لیوانی آب بنوشید.';
+    }
+
+    /* ---------------- فصل ۲ ---------------- */
+    let ch2State = {};
+    function renderCh2() {
+      ch2State = {};
+      return `
+        <div class="max-w-4xl mx-auto py-10 px-4 sm:px-6">
+          <header class="text-center mb-8">
+            <span class="inline-block text-xs font-extrabold text-[#0F5E63] bg-[#0F5E63]/10 px-4 py-1.5 rounded-full mb-3">فصل ۰۲ • لایه فیلتر و تراز تشخیصی</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#132030] mb-5">چک‌لیست شرایط پیش از اقدام</h2>
+            ${getScientificIllustration(2)}
+          </header>
+
+          <div class="bg-[#8E2A36]/10 border-r-4 border-[#8E2A36] rounded-2xl p-5 mb-6">
+            <h3 class="font-extrabold text-[#8E2A36] text-sm mb-1">پیش‌نیاز اصلی: هشدار درباره غلبه عصبانیت</h3>
+            <p class="text-sm text-[#132030] leading-7">طبیعی است که از اشتباه فرزندتان ناراحت شوید، اما غلبه نباید با عصبانیت باشد تا اختیار تصمیم‌گیری از دستتان خارج نشود. پیش از هر اقدام، با یک مکث کوتاه کنترل را پس بگیرید.</p>
+          </div>
+
+          <!-- سه فیلتر طلایی -->
+          <section class="academic-card rounded-2xl p-6 sm:p-8 mb-6">
+            <h3 class="text-lg font-extrabold text-[#132030] mb-4">۲.۱. سه فیلتر طلایی</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm leading-7">
+              <div class="bg-[#F6F5F0] border border-[#E2E0D8] rounded-xl p-4"><strong class="text-[#0F5E63] block mb-1">۱. سهوی و معمولی نباشد</strong>خطای طبیعی و حواس‌پرتی سزاوار تنبیه نیست؛ مگر آنکه سهل‌انگاری به عادت تکراری تبدیل شده باشد.</div>
+              <div class="bg-[#F6F5F0] border border-[#E2E0D8] rounded-xl p-4"><strong class="text-[#0F5E63] block mb-1">۲. آگاهی قبلی از قانون</strong>بدون برنامه‌ریزی و آموزش قبلی در فضای آرام، حق تنبیه ندارید؛ تنبیه بدون آگاهی «ظلم» و کینه می‌سازد.</div>
+              <div class="bg-[#F6F5F0] border border-[#E2E0D8] rounded-xl p-4"><strong class="text-[#0F5E63] block mb-1">۳. خودش پشیمان نشده باشد</strong>پشیمانی واقعی یعنی هدف حاصل شده است. در ترس بیش از حد کودک، او را دلداری دهید و راه جبران نشان دهید.</div>
+            </div>
+          </section>
+
+          <!-- پنج شرط تکمیلی -->
+          <section class="academic-card rounded-2xl p-6 sm:p-8 mb-6">
+            <h3 class="text-lg font-extrabold text-[#132030] mb-4">۲.۲. پنج شرط تکمیلی برای اثرگذاری</h3>
+            <ul class="space-y-2.5 text-sm text-[#475569] leading-7 list-disc pr-5">
+              <li><strong>تعلق به رفتار، نه صفات ذاتی:</strong> کندی، پرجنب‌وجوشی، خجالتی بودن، حساسیت، چپ‌دستی یا تفاوت استعدادهای درسی سزاوار تنبیه نیستند.</li>
+              <li><strong>روشن بودن علت برخورد:</strong> از کلی‌گویی و فاصله زمانی طولانی پرهیز کنید.</li>
+              <li><strong>دادن فرصت برای عذرخواهی و جبران:</strong> پشیمانی خودجوش از هر تنبیهی ارزشمندتر است.</li>
+              <li><strong>تناسب با سن، درک و جنسیت:</strong> در سنین پایین‌تر برخورد شفاف و کوتاه‌تر و در سنین بالاتر روش‌های غیرمستقیم مؤثرتر است. دختران معمولاً حساسیت عاطفی بیشتری دارند و با تغییر لحن آرام سریع‌تر متوجه می‌شوند، در حالی که برخی پسران با قانون روشن و محرومیت مشخص بهتر جدیت موضوع را درک می‌کنند.</li>
+              <li><strong>تناسب با میزان صمیمیت:</strong> شدت محدودیت نباید از سرمایه عاطفی میان شما و کودک بیشتر باشد.</li>
+            </ul>
+          </section>
+
+          <!-- موتور چک‌لیست تعاملی ۵ سؤالی -->
+          <section class="bg-[#132030] text-[#F6F5F0] rounded-2xl p-6 sm:p-8 shadow-md">
+            <h3 class="text-lg font-extrabold text-[#B08943] mb-2">۲.۳. موتور تشخیصی خودارزیابی والدین (۵ سؤال)</h3>
+            <p class="text-xs text-[#CBD5E1] mb-5">پاسخ هر ردیف را انتخاب کنید تا تشخیص کلینیکی همان مرحله و نتیجه نهایی صادر شود:</p>
+            <div class="space-y-3">
+              ${[
+                { i: 0, q: '۱. آیا الان اختیار رفتارم دست خودم است و عصبانیت بر من غلبه نکرده؟', y: 'می‌توانید تصمیم تربیتی بگیرید.', n: 'فعلاً مکث کنید و تا وقتی غلبه عصبانیت کم نشده، واکنش نشان ندهید.' },
+                { i: 1, q: '۲. آیا قبلاً قانون این کار را به‌روشنی به فرزندم آموزش داده‌ام و او آگاه است؟', y: 'شرط آگاهی برقرار است.', n: 'حق تنبیه ندارید؛ ابتدا در فضایی آرام قانون را توضیح دهید و تمرین کنید.' },
+                { i: 2, q: '۳. آیا این کار از روی عمد بوده (نه یک خطای سهوی)؟', y: 'قابل بررسی برای برخورد است.', n: 'چشم‌پوشی کنید و فقط راه‌حل یا احتیاط را آموزش دهید.' },
+                { i: 3, q: '۴. آیا فرزندم هنوز نسبت به اشتباهش بی‌تفاوت است؟', y: 'نیاز به تلنگر یا محدودیت ملایم وجود دارد.', n: 'چون پشیمان است، تنبیه لازم نیست؛ راه جبران را نشان دهید.' },
+                { i: 4, q: '۵. آیا راه ساده‌تری مثل گفت‌وگو یا تذکر را امتحان کرده‌ام؟', y: 'می‌توانید سراغ روش‌های فصل ۳ بروید.', n: 'ابتدا با تذکر و گفت‌وگو شروع کنید.' }
+              ].map(item => `
+                <div class="bg-white/5 border border-white/10 rounded-xl p-4">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <span class="text-sm font-medium">${item.q}</span>
+                    <div class="flex gap-2 shrink-0">
+                      <button onclick="setCh2Ans(${item.i}, true, '${item.y}')" id="c2y-${item.i}" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-[#0F5E63] cursor-pointer">بله</button>
+                      <button onclick="setCh2Ans(${item.i}, false, '${item.n}')" id="c2n-${item.i}" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-[#8E2A36] cursor-pointer">خیر</button>
+                    </div>
+                  </div>
+                  <p id="c2f-${item.i}" class="hidden text-xs text-[#B08943] mt-2.5 pt-2 border-t border-white/10"></p>
+                </div>
+              `).join('')}
+            </div>
+            <div id="ch2-final" class="hidden mt-5 p-4 rounded-xl text-sm font-bold text-center"></div>
+          </section>
+
+          ${renderBottomReturnIcon(false)}
+        </div>
+      `;
+    }
+
+    function setCh2Ans(idx, val, msg) {
+      ch2State[idx] = val;
+      document.getElementById(`c2y-${idx}`).className = `px-4 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${val ? 'bg-[#0F5E63] text-white' : 'bg-white/10 text-slate-300'}`;
+      document.getElementById(`c2n-${idx}`).className = `px-4 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${!val ? 'bg-[#8E2A36] text-white' : 'bg-white/10 text-slate-300'}`;
+      const f = document.getElementById(`c2f-${idx}`);
+      f.textContent = msg;
+      f.classList.remove('hidden');
+
+      if (Object.keys(ch2State).length === 5) {
+        const box = document.getElementById('ch2-final');
+        box.classList.remove('hidden');
+        if (Object.values(ch2State).every(Boolean)) {
+          box.className = 'mt-5 p-4 rounded-xl text-sm font-bold text-center bg-[#0F5E63]/35 border border-[#0F5E63] text-white';
+          box.textContent = 'نتیجه تشخیصی: تمام پیش‌نیازها برقرار است؛ آماده انتخاب یکی از روش‌های غیرفیزیکی فصل ۳ هستید.';
+        } else {
+          box.className = 'mt-5 p-4 rounded-xl text-sm font-bold text-center bg-[#8E2A36]/35 border border-[#8E2A36] text-white';
+          box.textContent = 'نتیجه تشخیصی: فعلاً مکث کنید و مواردی که پاسخ «خیر» داشتند را اصلاح نمایید؛ در این وضعیت تنبیه مجاز و مؤثر نیست.';
+        }
+      }
+    }
+
+    /* ---------------- فصل ۳ ---------------- */
+    function renderCh3() {
+      return `
+        <div class="max-w-4xl mx-auto py-10 px-4 sm:px-6">
+          <header class="text-center mb-8">
+            <span class="inline-block text-xs font-extrabold text-[#0F5E63] bg-[#0F5E63]/10 px-4 py-1.5 rounded-full mb-3">فصل ۰۳ • ستون چپ سازه</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#132030] mb-5">روش‌های غیرفیزیکی، متعادل و کارآمد</h2>
+            ${getScientificIllustration(3)}
+          </header>
+
+          <div class="flex flex-wrap justify-center gap-2 mb-6">
+            ${[
+              { k: 'all', l: 'همه روش‌ها (۹)' },
+              { k: 'young', l: 'مناسب سنین پایین‌تر' },
+              { k: 'older', l: 'مناسب سنین بالاتر' },
+              { k: 'group', l: 'در حضور جمع' },
+              { k: 'repair', l: 'ترمیم و پس از خطا' }
+            ].map(f => `<button onclick="filterCh3('${f.k}', this)" class="c3f px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${f.k === 'all' ? 'bg-[#132030] text-white border-[#132030]' : 'bg-white text-[#132030] border-[#E2E0D8]'}">${f.l}</button>`).join('')}
+          </div>
+
+          <div id="ch3-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${getCh3HTML('all')}
+          </div>
+
+          ${renderBottomReturnIcon(false)}
+        </div>
+      `;
+    }
+
+    function getCh3HTML(filter) {
+      const list = filter === 'all' ? CH3_METHODS : CH3_METHODS.filter(m => m.tags.includes(filter));
+      return list.map(m => `
+        <article class="academic-card rounded-2xl p-5">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 class="font-extrabold text-[#132030] text-sm sm:text-base">${toFa(m.id)}. ${m.title}</h3>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#0F5E63]/10 text-[#0F5E63] shrink-0">${m.badge}</span>
+          </div>
+          <p class="text-sm text-[#475569] leading-7">${m.desc}</p>
+        </article>
+      `).join('');
+    }
+
+    function filterCh3(key, btn) {
+      document.querySelectorAll('.c3f').forEach(b => b.className = 'c3f px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-white text-[#132030] border-[#E2E0D8]');
+      btn.className = 'c3f px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-[#132030] text-white border-[#132030]';
+      document.getElementById('ch3-cards').innerHTML = getCh3HTML(key);
+    }
+
+    /* ---------------- فصل ۴ ---------------- */
+    function renderCh4() {
+      return `
+        <div class="min-h-screen bg-[#132030] text-[#F6F5F0] py-10 px-4 sm:px-6">
+          <div class="max-w-5xl mx-auto">
+            <header class="text-center mb-8">
+              <span class="inline-block text-xs font-extrabold text-[#F6F5F0] bg-[#8E2A36] px-4 py-1.5 rounded-full mb-3">فصل ۰۴ • ستون راست سازه (تحلیل ریسک)</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-5">هشدارها و شش آسیب بزرگ تنبیه نادرست</h2>
+              ${getScientificIllustration(4)}
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-4 space-y-2">
+                ${CH4_HARMS.map((h, i) => `
+                  <button onclick="selectHarm(${h.id}, this)" class="harm-btn w-full text-right p-3.5 rounded-xl border text-xs sm:text-sm font-bold transition cursor-pointer ${i === 0 ? 'bg-[#8E2A36] border-[#B08943] text-white' : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'}">
+                    ${h.title}
+                  </button>
+                `).join('')}
+              </div>
+
+              <div id="harm-detail" class="lg:col-span-8 bg-white/5 border border-[#8E2A36]/60 rounded-2xl p-6 sm:p-8">
+                ${getHarmDetailHTML(1)}
+              </div>
+            </div>
+
+            ${renderBottomReturnIcon(true)}
+          </div>
+        </div>
+      `;
+    }
+
+    function getHarmDetailHTML(id) {
+      const h = CH4_HARMS.find(x => x.id === id);
+      return `
+        <span class="text-xs font-bold text-[#B08943]">تحلیل آسیب شماره ${toFa(h.id)} از ۶</span>
+        <h3 class="text-xl font-extrabold text-white mt-1 mb-3">${h.title}</h3>
+        <p class="text-sm text-slate-200 leading-8 mb-5 pb-4 border-b border-white/10">${h.summary}</p>
+        <h4 class="text-xs font-extrabold text-[#B08943] mb-3">علل و ابعاد کلیدی:</h4>
+        <ul class="space-y-3 text-sm text-slate-200 leading-7 list-disc pr-5">
+          ${h.causes.map(c => `<li>${c}</li>`).join('')}
+        </ul>
+      `;
+    }
+
+    function selectHarm(id, btn) {
+      document.querySelectorAll('.harm-btn').forEach(b => b.className = 'harm-btn w-full text-right p-3.5 rounded-xl border text-xs sm:text-sm font-bold transition cursor-pointer bg-white/5 border-white/10 text-slate-300 hover:bg-white/10');
+      btn.className = 'harm-btn w-full text-right p-3.5 rounded-xl border text-xs sm:text-sm font-bold transition cursor-pointer bg-[#8E2A36] border-[#B08943] text-white';
+      document.getElementById('harm-detail').innerHTML = getHarmDetailHTML(id);
+    }
+
+    /* ---------------- فصل ۵ ---------------- */
+    function renderCh5() {
+      return `
+        <div class="max-w-4xl mx-auto py-10 px-4 sm:px-6">
+          <header class="text-center mb-8">
+            <span class="inline-block text-xs font-extrabold text-[#B08943] bg-[#B08943]/15 px-4 py-1.5 rounded-full mb-3">فصل ۰۵ • سنگ‌بنای مرکزی و پل تراز</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#132030] mb-5">نقش واسطه در تربیت</h2>
+            ${getScientificIllustration(5)}
+          </header>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+            <section class="academic-card rounded-2xl p-6 border-t-4 border-t-[#0F5E63]">
+              <h3 class="text-base font-extrabold text-[#0F5E63] mb-3">۵.۱. واسطه پخته (آگاه — پل آشتی)</h3>
+              <ul class="space-y-3 text-sm text-[#475569] leading-7 list-disc pr-5">
+                <li><strong>تفهیم و توجیه در خلوت:</strong> گفت‌وگو دور از چشم والد ناراحت برای تخلیه احساسات و فهم دقیق خطا.</li>
+                <li><strong>شفاعت و ایجاد پل آشتی:</strong> باز کردن راه بازگشت و آشتی میان کودک پشیمان و والد.</li>
+                <li><strong>کنترل احساسات و هماهنگی:</strong> نه به کودک هجوم می‌برد و نه والد را زیر سؤال می‌برد. (به شرط در دسترس بودن فرد آگاه)</li>
+              </ul>
+            </section>
+
+            <section class="academic-card rounded-2xl p-6 border-t-4 border-t-[#8E2A36]">
+              <h3 class="text-base font-extrabold text-[#8E2A36] mb-3">۵.۲. واسطه نادان (ناپخته — شکاف تربیتی)</h3>
+              <ul class="space-y-3 text-sm text-[#475569] leading-7 list-disc pr-5">
+                <li><strong>جابه‌جایی ظالم و مظلوم:</strong> کودک خود را مظلوم و والد را ظالم می‌پندارد.</li>
+                <li><strong>شکسته شدن ابهت والد:</strong> از بین رفتن اقتدار و حرف‌شنوی والد در چشم کودک.</li>
+                <li><strong>جری‌تر شدن و سرکشی کودک:</strong> تکرار خطا با شدت بیشتر.</li>
+                <li><strong>ایجاد شکاف تربیتی:</strong> سوءاستفاده کودک از اختلاف بزرگ‌ترها برای فرار از قوانین.</li>
+              </ul>
+            </section>
+          </div>
+
+          <div class="bg-[#132030] text-[#F6F5F0] rounded-2xl p-6 border border-[#B08943]/50">
+            <h4 class="font-extrabold text-[#B08943] text-sm mb-2">قانون طلایی در حضور واسطه نادان</h4>
+            <p class="text-sm text-slate-200 leading-7">در جمع‌ها یا در حضور افرادی که ممکن است دخالت نادرست کنند، از <strong>اصل تغافل</strong> استفاده کنید و در آن لحظه وارد تنبیه یا قهر نشوید؛ رسیدگی به موضوع را به زمان مناسب و خلوت موکول نمایید.</p>
+          </div>
+
+          ${renderBottomReturnIcon(false)}
+        </div>
+      `;
+    }
+
+    /* ---------------- فصل ۶ ---------------- */
+    function renderCh6(deepLink = null) {
+      const tab = deepLink && deepLink.tab === 'exercises' ? 'exercises' : 'stories';
+      return `
+        <div class="max-w-4xl mx-auto py-10 px-4 sm:px-6">
+          <header class="text-center mb-8">
+            <span class="inline-block text-xs font-extrabold text-[#0F5E63] bg-[#0F5E63]/10 px-4 py-1.5 rounded-full mb-3">فصل ۰۶ • تالار کاربست و آزمایشگاه موردی</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#132030] mb-5">داستان‌ها (مطالعات موردی) و تمرین‌های عملی</h2>
+            ${getScientificIllustration(6)}
+          </header>
+
+          <div class="flex justify-center gap-3 mb-7">
+            <button onclick="switchCh6('stories')" id="c6-t1" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ${tab === 'stories' ? 'bg-[#132030] text-white' : 'bg-white border border-[#E2E0D8] text-[#132030]'}">مطالعات موردی (۴ داستان)</button>
+            <button onclick="switchCh6('exercises')" id="c6-t2" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ${tab === 'exercises' ? 'bg-[#132030] text-white' : 'bg-white border border-[#E2E0D8] text-[#132030]'}">کارگاه تمرین‌های عملی (۲ تمرین)</button>
+          </div>
+
+          <div id="c6-stories" class="${tab === 'stories' ? '' : 'hidden'} space-y-6">
+            ${CH6_STORIES.map(s => `
+              <article id="${s.id}" class="academic-card rounded-2xl p-6 sm:p-8">
+                <h3 class="text-lg font-extrabold text-[#132030] mb-2">${s.title}</h3>
+                <div class="flex flex-wrap gap-1.5 mb-4">
+                  ${s.keywords.map(k => `<span class="text-[11px] bg-[#F6F5F0] border border-[#E2E0D8] text-[#0F5E63] font-bold px-2.5 py-1 rounded-lg">${k}</span>`).join('')}
+                </div>
+                <p class="text-sm text-[#475569] leading-8 whitespace-pre-line mb-5">${s.body}</p>
+                <div class="bg-[#F6F5F0] border border-[#E2E0D8] rounded-xl p-4 mb-4">
+                  <h4 class="font-bold text-[#132030] text-xs mb-2">پرسش‌های فکرورزی:</h4>
+                  <ul class="list-disc pr-5 space-y-1.5 text-xs sm:text-sm text-[#475569] mb-3">${s.questions.map(q => `<li>${q}</li>`).join('')}</ul>
+                  <textarea id="note-${s.id}" rows="2" placeholder="یادداشت تحلیلی شما..." class="w-full rounded-xl border border-[#E2E0D8] bg-white p-3 text-xs sm:text-sm">${appState.storyNotes[s.id] || ''}</textarea>
+                  <button onclick="saveStoryNote('${s.id}')" class="mt-2 bg-[#0F5E63] text-white text-xs font-bold px-4 py-1.5 rounded-lg cursor-pointer">ذخیره یادداشت</button>
+                </div>
+                <div class="bg-[#B08943]/10 border border-[#B08943]/30 rounded-xl p-4">
+                  <h4 class="font-bold text-[#132030] text-xs mb-1.5">نکات کاربردی:</h4>
+                  <ul class="list-disc pr-5 space-y-1 text-xs sm:text-sm text-[#132030]">${s.tips.map(t => `<li>${t}</li>`).join('')}</ul>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+
+          <div id="c6-exercises" class="${tab === 'exercises' ? '' : 'hidden'} space-y-6">
+            <section id="ex1" class="academic-card rounded-2xl p-6 sm:p-8">
+              <h3 class="text-lg font-extrabold text-[#132030] mb-3">تمرین ۱: بازنگری هفتگی و ایفای نقش</h3>
+              <p class="text-sm text-[#475569] leading-7 mb-4">
+                <strong>حالت ایده‌آل (مشترک پدر و مادر):</strong> هفته‌ای یک بار برخوردهای هفته گذشته را با شرایط فصل ۲ مرور کنید و نقش والد قاطع و واسطه پخته را تمرین نمایید.<br/>
+                <strong>در نبود امکان گفت‌وگوی مشترک:</strong> ۱) مرور ۵ دقیقه‌ای فردی، ۲) تمرین ذهنی پیش از موقعیت‌های تکراری، ۳) ایفای نقش با مشاور یا دوست آگاه.
+              </p>
+              <div class="bg-[#F6F5F0] rounded-xl p-4 space-y-3 border border-[#E2E0D8]">
+                <label class="block text-xs font-bold text-[#132030]">این هفته کدام برخورد من آرام و مؤثر بود؟</label>
+                <textarea id="wk-good" rows="2" class="w-full rounded-xl border border-[#E2E0D8] p-3 text-sm bg-white">${appState.weeklyReview.good || ''}</textarea>
+                <label class="block text-xs font-bold text-[#132030]">کدام واکنشم از روی خستگی یا عصبانیت بود و دفعه بعد چطور بهتر عمل کنم؟</label>
+                <textarea id="wk-improve" rows="2" class="w-full rounded-xl border border-[#E2E0D8] p-3 text-sm bg-white">${appState.weeklyReview.improve || ''}</textarea>
+                <button onclick="saveWeekly()" class="bg-[#132030] text-white text-xs font-bold px-5 py-2 rounded-xl cursor-pointer">ذخیره بازنگری هفتگی</button>
+              </div>
+            </section>
+
+            <section id="ex2" class="academic-card rounded-2xl p-6 sm:p-8">
+              <h3 class="text-lg font-extrabold text-[#132030] mb-2">تمرین ۲: نقشه حساب عاطفی کودک</h3>
+              <p class="text-sm text-[#475569] mb-4">علاقه‌های واقعی فرزندتان را در ۳ دسته زیر ثبت کنید:</p>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                ${[
+                  { k: 'cat1', t: '۱. دلبستگی‌های رابطه‌ای و عاطفی', ph: 'مثلاً آشپزی مشترک' },
+                  { k: 'cat2', t: '۲. فعالیت‌ها و تفریحات محبوب', ph: 'مثلاً پارک یا فوتبال' },
+                  { k: 'cat3', t: '۳. تحسین‌ها و امتیازهای محبوب', ph: 'مثلاً انتخاب غذای جمعه' }
+                ].map(c => `
+                  <div class="bg-[#F6F5F0] rounded-xl p-4 border border-[#E2E0D8]">
+                    <h4 class="font-bold text-[#132030] text-xs mb-3">${c.t}</h4>
+                    <ul class="space-y-1.5 mb-3 text-xs">
+                      ${(appState.emotionalMap[c.k] || []).map((item, idx) => `
+                        <li class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border border-[#E2E0D8]">
+                          <span>${item}</span>
+                          <button onclick="delMap('${c.k}', ${idx})" class="text-[#8E2A36] font-bold cursor-pointer">×</button>
+                        </li>
+                      `).join('')}
+                    </ul>
+                    <div class="flex gap-1.5">
+                      <input id="inp-${c.k}" type="text" placeholder="${c.ph}" class="w-full rounded-lg border border-[#E2E0D8] px-2.5 py-1.5 text-xs bg-white" />
+                      <button onclick="addMap('${c.k}')" class="bg-[#0F5E63] text-white px-3 rounded-lg text-xs font-bold cursor-pointer">+</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="bg-[#8E2A36]/10 border border-[#8E2A36]/30 rounded-xl p-4 text-xs sm:text-sm text-[#132030] leading-7">
+                <strong>گام سوم:</strong> هرگز از محبت اصلی و پذیرش کودک (دسته اول) به‌عنوان ابزار محرومیت استفاده نکنید. برای محرومیت محدود تنها سراغ مواردی از <strong>دسته دوم</strong> بروید.
+              </div>
+            </section>
+          </div>
+
+          ${renderBottomReturnIcon(false)}
+        </div>
+      `;
+    }
+
+    function switchCh6(tab) {
+      const isS = tab === 'stories';
+      document.getElementById('c6-stories').classList.toggle('hidden', !isS);
+      document.getElementById('c6-exercises').classList.toggle('hidden', isS);
+      document.getElementById('c6-t1').className = `px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ${isS ? 'bg-[#132030] text-white' : 'bg-white border border-[#E2E0D8] text-[#132030]'}`;
+      document.getElementById('c6-t2').className = `px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ${!isS ? 'bg-[#132030] text-white' : 'bg-white border border-[#E2E0D8] text-[#132030]'}`;
+    }
+    function saveStoryNote(id) { appState.storyNotes[id] = document.getElementById(`note-${id}`).value; saveState(); showToast('یادداشت ذخیره شد'); }
+    function saveWeekly() { appState.weeklyReview.good = document.getElementById('wk-good').value; appState.weeklyReview.improve = document.getElementById('wk-improve').value; saveState(); showToast('بازنگری هفتگی ذخیره شد'); }
+    function addMap(cat) { const v = document.getElementById(`inp-${cat}`).value.trim(); if (!v) return; appState.emotionalMap[cat].push(v); saveState(); renderChapter(6, { tab: 'exercises' }); }
+    function delMap(cat, idx) { appState.emotionalMap[cat].splice(idx, 1); saveState(); renderChapter(6, { tab: 'exercises' }); }
+
+    /* ---------------- فصل ۷ ---------------- */
+    function renderCh7() {
+      return `
+        <div class="max-w-5xl mx-auto py-10 px-4 sm:px-6">
+          <header class="text-center mb-8">
+            <span class="inline-block text-xs font-extrabold text-[#0F5E63] bg-[#0F5E63]/10 px-4 py-1.5 rounded-full mb-3">فصل ۰۷ • حلقه رده‌بندی و اطلس مفهومی</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#132030] mb-5">اطلس و جدول کلیدواژه‌ها</h2>
+            ${getScientificIllustration(7)}
+          </header>
+
+          <div class="academic-card rounded-2xl p-4 mb-6 flex flex-col sm:flex-row gap-3">
+            <input id="c7-q" type="text" oninput="filterCh7()" placeholder="جستجوی زنده در کلیدواژه‌ها..." class="flex-1 bg-[#F6F5F0] border border-[#E2E0D8] rounded-xl px-4 py-2.5 text-sm" />
+            <select id="c7-cat" onchange="filterCh7()" class="bg-[#F6F5F0] border border-[#E2E0D8] rounded-xl px-4 py-2.5 text-sm font-bold text-[#132030]">
+              <option value="all">همه دسته‌ها</option>
+              <option value="1.1">۱.۱ هشدار و آسیب</option>
+              <option value="1.2">۱.۲ شرط کمال و بهتر شدن</option>
+              <option value="2">۲. مبانی و تعاریف</option>
+            </select>
+          </div>
+
+          <div id="c7-list" class="space-y-4">${getCh7HTML('', 'all')}</div>
+          ${renderBottomReturnIcon(false)}
+        </div>
+      `;
+    }
+
+    function getCh7HTML(q, cat) {
+      const s = q.trim();
+      const list = CH7_KEYWORDS.filter(g => (cat === 'all' || g.cat === cat) && (!s || g.axis.includes(s) || g.terms.some(t => t.includes(s))));
+      if (!list.length) return '<p class="text-center text-[#475569] py-8">موردی یافت نشد.</p>';
+      return list.map(g => `
+        <div class="academic-card rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="font-extrabold text-[#132030] text-sm sm:text-base">${g.axis}</h3>
+            <button onclick="jumpFromKeyword(${g.chapter})" class="text-xs font-bold text-[#0F5E63] hover:underline cursor-pointer">مشاهده در فصل ${toFa(g.chapter)} ←</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${g.terms.filter(t => !s || t.includes(s) || g.axis.includes(s)).map(t => `
+              <button onclick="jumpFromKeyword(${g.chapter})" class="text-xs bg-[#F6F5F0] hover:bg-[#132030] hover:text-white border border-[#E2E0D8] text-[#132030] px-3 py-1.5 rounded-lg transition cursor-pointer">${t}</button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+    function filterCh7() { document.getElementById('c7-list').innerHTML = getCh7HTML(document.getElementById('c7-q').value, document.getElementById('c7-cat').value); }
+
+    /* ---------------- فصل ۸ ---------------- */
+    let ch8Axis = 'all';
+    function renderCh8() {
+      ch8Axis = 'all';
+      return `
+        <div class="max-w-4xl mx-auto py-10 px-4 sm:px-6">
+          <header class="text-center mb-8">
+            <span class="inline-block text-xs font-extrabold text-[#B08943] bg-[#B08943]/15 px-4 py-1.5 rounded-full mb-3">فصل ۰۸ • قله رصدخانه علمی</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#132030] mb-5">بانک پرسش و پاسخ علمی (۲۰ پرسش)</h2>
+            ${getScientificIllustration(8)}
+          </header>
+
+          <div class="academic-card rounded-2xl p-4 mb-6 space-y-3">
+            <input id="c8-q" type="text" oninput="filterCh8()" placeholder="جستجو در ۲۰ پرسش، پاسخ‌ها و کلیدواژه‌ها..." class="w-full bg-[#F6F5F0] border border-[#E2E0D8] rounded-xl px-4 py-2.5 text-sm" />
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setCh8Axis('all', this)" class="c8a px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#132030] text-white cursor-pointer">همه (۲۰ پرسش)</button>
+              <button onclick="setCh8Axis('1', this)" class="c8a px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#F6F5F0] text-[#132030] border border-[#E2E0D8] cursor-pointer">محور اول: نبود قانون (۱ تا ۶)</button>
+              <button onclick="setCh8Axis('2', this)" class="c8a px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#F6F5F0] text-[#132030] border border-[#E2E0D8] cursor-pointer">محور دوم: خطاهای والد (۷ تا ۲۰)</button>
+            </div>
+          </div>
+
+          <div id="c8-list" class="space-y-4">${getCh8HTML('', 'all')}</div>
+          ${renderBottomReturnIcon(false)}
+        </div>
+      `;
+    }
+
+    function setCh8Axis(ax, btn) {
+      ch8Axis = ax;
+      document.querySelectorAll('.c8a').forEach(b => b.className = 'c8a px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#F6F5F0] text-[#132030] border border-[#E2E0D8] cursor-pointer');
+      btn.className = 'c8a px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#132030] text-white cursor-pointer';
+      filterCh8();
+    }
+    function filterCh8() { document.getElementById('c8-list').innerHTML = getCh8HTML(document.getElementById('c8-q').value, ch8Axis); }
+
+    function getCh8HTML(q, ax) {
+      const s = q.trim();
+      const list = CH8_QAS.filter(i => (ax === 'all' || String(i.axis) === ax) && (!s || i.q.includes(s) || i.kw.includes(s) || i.short.includes(s)));
+      if (!list.length) return '<p class="text-center text-[#475569] py-8">پرسشی یافت نشد.</p>';
+      return list.map(i => `
+        <article class="academic-card rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-extrabold text-[#B08943]">پرسش ${toFa(i.id)}</span>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="text-[11px] bg-[#F6F5F0] border border-[#E2E0D8] text-[#132030] font-semibold px-2.5 py-0.5 rounded-lg">${i.kw}</span>
+              ${i.goal ? `<span class="text-[11px] bg-[#0F5E63]/10 text-[#0F5E63] font-bold px-2.5 py-0.5 rounded-lg">هدف: ${i.goal}</span>` : ''}
+            </div>
+          </div>
+          <h3 class="text-sm sm:text-base font-extrabold text-[#132030] mb-3 leading-7">${i.q}</h3>
+          <div class="bg-[#F6F5F0] border border-[#E2E0D8] rounded-xl p-3.5 text-sm text-[#132030] leading-7 mb-3">
+            <strong class="text-[#0F5E63]">پاسخ کوتاه: </strong>${i.short}
+          </div>
+          <button onclick="document.getElementById('c8-f-${i.id}').classList.toggle('hidden')" class="text-xs font-bold text-[#0F5E63] hover:underline cursor-pointer">ادامه پاسخ (تحلیل تکمیلی) ▾</button>
+          <div id="c8-f-${i.id}" class="hidden mt-3 pt-3 border-t border-[#E2E0D8] text-sm text-[#475569] leading-8">
+            <p>${i.full}</p>
+            ${i.link ? `<button onclick="jumpToChapter6('${i.link.tab}', '${i.link.target}')" class="mt-3 bg-[#132030] hover:bg-[#0F5E63] text-white text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer">مشاهده مرتبط: ${i.link.label} ←</button>` : ''}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openPrinciplesModal() { document.getElementById('principles-modal').classList.remove('hidden'); }
+    function closePrinciplesModal() { document.getElementById('principles-modal').classList.add('hidden'); }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateMonolithUI();
+      document.querySelectorAll('.prism-part').forEach(part => {
+        const id = Number(part.dataset.chapter);
+        part.addEventListener('click', () => openChapter(id, part));
+        part.addEventListener('mouseenter', () => updatePanel(id));
+        part.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChapter(id, part); }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
